@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Se usar este software em trabalho acadêmico, cite assim. / If you use this software in academic work, please cite it as below."
+title: "Agente Satélite: an AI agent for satellite analysis in Portuguese (Claude Code + Google Earth Engine)"
+abstract: >-
+  Python helpers, a Portuguese-language knowledge base and Claude Code skills
+  for remote-sensing work with Google Earth Engine: area measured in the right
+  metric projection, official Brazilian boundaries (IBGE 2022 census), and
+  adversarial verification of every number before it reaches a report.
+type: software
+authors:
+  - family-names: Crispim
+    given-names: Cristian
+version: 0.1.0
+date-released: "2026-12-04"
+license: MIT
+repository-code: "https://github.com/cristiancsc34/GeoAgent"
+url: "https://github.com/cristiancsc34/GeoAgent"
+keywords:
+  - remote sensing
+  - Google Earth Engine
+  - GIS
+  - IBGE
+  - Brazil
+  - Claude Code
+  - AI agents

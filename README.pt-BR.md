@@ -43,9 +43,15 @@ git clone https://github.com/cristiancsc34/GeoAgent.git
 cd GeoAgent
 pip install -e ".[dev]"
 pytest                                   # testes offline, sem credencial
-python -c "from agente_satelite.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
+python examples/bairros_ibge.py          # bairros oficiais do IBGE + mapa HTML, sem chave nenhuma
 claude                                   # abre o Claude Code com as skills carregadas
 ```
+
+O exemplo de bairros gera este mapa (aqui, Florianópolis):
+
+![Os 91 bairros oficiais de Florianópolis segundo o IBGE, contornados em laranja sobre imagem de satélite. Boa parte da ilha fica sem contorno.](docs/img/bairros-florianopolis.jpg)
+
+*Os 91 bairros oficiais de Florianópolis (IBGE, Censo 2022) somam 17.672 ha, só 26% do município. Quem usasse a soma dos bairros como "área da cidade" erraria por quase quatro vezes. É esse tipo de armadilha que o kit documenta e testa. Fundo: Esri World Imagery.*
 
 ## O que você ganha
 
@@ -120,11 +126,14 @@ O mesmo, como script: `python examples/area_municipio.py`.
 Limite oficial de bairro (IBGE, Censo 2022), sem precisar do Earth Engine para a área:
 
 ```python
-from agente_satelite.limites import area_ha_ibge, bairro_ibge
+from agente_satelite.limites import area_ha_ibge, bairro_ibge, bairros_do_municipio
 
 area_ha_ibge("SC", "Florianópolis", "Centro")      # hectares, na zona UTM SIRGAS 2000 certa
+tabela = bairros_do_municipio("SC", "Florianópolis")  # todos os bairros, com área, do maior ao menor
 geom = bairro_ibge("SC", "Florianópolis", "Centro")  # ee.Geometry, pronto para recortar a análise
 ```
+
+Na primeira vez, o arquivo de bairros do estado é baixado do IBGE e guardado em `./data` (ou em `GEO_DATA_DIR`) para as próximas.
 
 ## Como usar as skills no Claude Code
 
@@ -149,20 +158,26 @@ knowledge/
 .claude/skills/       skills do Claude Code
 .secrets/             onde guardar SUAS chaves (vem vazia; ignorada pelo git)
 examples/             exemplos prontos para rodar
+  bairros_ibge.py       bairros oficiais + mapa HTML (sem chave)
+  area_municipio.py     área de um município no Earth Engine (precisa de chave)
 tests/                testes offline (não precisam de credencial)
+docs/img/             imagens do README
 ```
 
 ## Limites, ditos com honestidade
 
 - Notas marcadas `[ ] não validado` descrevem procedimentos que ainda não foram rodados. Use como ponto de partida.
 - `aoi_municipio` usa o FAO GAUL 2015, um limite internacional aproximado. Para documento formal no Brasil, use o limite do IBGE.
+- A malha de bairros do IBGE só cobre onde a prefeitura definiu bairro oficial (em Florianópolis, 26% do município). E a malha municipal oficial pode incluir água: a de Florianópolis inclui as baías. Detalhes em [knowledge/notes/limites-oficiais-ibge-osm.md](knowledge/notes/limites-oficiais-ibge-osm.md).
 - Datasets do Earth Engine são descontinuados. Se aparecer aviso de deprecation, atualize o ID antes de confiar no número.
 - A base de conhecimento cita três livros de Qiusheng Wu por título e página. Ela traz resumos com palavras próprias, não texto dos livros, e os livros não são distribuídos aqui.
 
 ## Como contribuir
 
-Issues e pull requests são bem-vindos, em português ou inglês. Veja o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md). Issues com a etiqueta `good first issue` são uma boa porta de entrada.
+Issues e pull requests são bem-vindos, em português ou inglês. Veja o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md). Issues com a etiqueta `good first issue` são uma boa porta de entrada. Problema de segurança: veja o [SECURITY.md](SECURITY.md). O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md).
 
 ## Licença
 
 [MIT](LICENSE) © 2026 Cristian Crispim
+
+Usou num TCC, artigo ou relatório? O botão **Cite this repository**, na lateral do GitHub, gera a citação (dados em [CITATION.cff](CITATION.cff)).

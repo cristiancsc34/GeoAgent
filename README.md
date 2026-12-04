@@ -41,9 +41,15 @@ git clone https://github.com/cristiancsc34/GeoAgent.git
 cd GeoAgent
 pip install -e ".[dev]"
 pytest                                   # offline, no credentials
-python -c "from agente_satelite.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
+python examples/bairros_ibge.py          # official IBGE neighborhoods + HTML map, no key at all
 claude                                   # opens Claude Code with the skills loaded
 ```
+
+The neighborhood example produces this map (here, Florianópolis):
+
+![The 91 official neighborhoods of Florianópolis according to IBGE, outlined in orange over satellite imagery. Much of the island has no outline.](docs/img/bairros-florianopolis.jpg)
+
+*Florianópolis's 91 official neighborhoods (IBGE 2022 census) add up to 17,672 ha, only 26% of the municipality. Anyone using the sum of neighborhoods as "the city's area" would be off by almost four times. This is the kind of trap the toolkit documents and tests. Background: Esri World Imagery.*
 
 ## What you get
 
@@ -113,11 +119,14 @@ The same thing as a script: `python examples/area_municipio.py`.
 Official neighborhood boundaries (IBGE 2022 census) do not need Earth Engine for the area itself:
 
 ```python
-from agente_satelite.limites import area_ha_ibge, bairro_ibge
+from agente_satelite.limites import area_ha_ibge, bairro_ibge, bairros_do_municipio
 
 area_ha_ibge("SC", "Florianópolis", "Centro")      # hectares, measured in the right SIRGAS 2000 UTM zone
+tabela = bairros_do_municipio("SC", "Florianópolis")  # every neighborhood with its area, largest first
 geom = bairro_ibge("SC", "Florianópolis", "Centro")  # ee.Geometry, ready to clip an analysis
 ```
+
+The first call downloads the state's neighborhood file from IBGE and caches it in `./data` (or `GEO_DATA_DIR`).
 
 ## Using the skills in Claude Code
 
@@ -142,20 +151,26 @@ knowledge/
 .claude/skills/       Claude Code skills (PT-BR)
 .secrets/             where YOUR keys go (ships empty; git-ignored)
 examples/             runnable examples
+  bairros_ibge.py       official neighborhoods + HTML map (no key)
+  area_municipio.py     municipality area in Earth Engine (needs a key)
 tests/                offline tests (no credentials needed)
+docs/img/             README images
 ```
 
 ## Honest limits
 
 - Notes marked `[ ] não validado` describe procedures that were not run yet. Treat them as a starting point.
 - `aoi_municipio` uses FAO GAUL 2015, an approximate international boundary. For formal documents in Brazil use the IBGE boundary.
+- IBGE's neighborhood layer only covers areas the city defined as official neighborhoods (26% of Florianópolis). And the official municipal boundary can include water: Florianópolis's includes its bays. Details in [knowledge/notes/limites-oficiais-ibge-osm.md](knowledge/notes/limites-oficiais-ibge-osm.md) (Portuguese).
 - Earth Engine datasets get deprecated. If you see a deprecation warning, update the dataset ID before trusting a number.
 - The knowledge base cites three books by Qiusheng Wu by title and page. It contains summaries in our own words, not book text, and the books are not distributed here.
 
 ## Contributing
 
-Issues and pull requests are welcome, in Portuguese or English. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Issues labelled `good first issue` are a good entry point.
+Issues and pull requests are welcome, in Portuguese or English. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Issues labelled `good first issue` are a good entry point. Security problem: see [SECURITY.md](SECURITY.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
 [MIT](LICENSE) © 2026 Cristian Crispim
+
+Used it in a thesis, paper or report? GitHub's **Cite this repository** button (in the sidebar) generates the citation from [CITATION.cff](CITATION.cff).
