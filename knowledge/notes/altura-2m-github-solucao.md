@@ -3,6 +3,8 @@ Fonte: pente-fino multiagente 2026-07-25, 27 candidatos → 14 verificados abrin
 cada URL. Cada repo/dataset foi conferido (existe, resolução real, código/pesos,
 licença, RMSE tropical). Não vem dos 3 livros de referência — conhecimento externo verificado.
 
+[x] fontes verificadas — cada repositório e dataset conferido na fonte; o modelo não foi rodado neste repositório
+
 ## Objetivo
 Substituir o GEDI (amostrado, ~4-6 m de erro, pontual) por um mapa CONTÍNUO de
 altura de dossel com grid ≤2 m, e ter um dataset de altura MEDIDA (LiDAR) para

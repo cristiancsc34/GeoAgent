@@ -29,7 +29,7 @@ Dois termos antes de seguir:
 - **InSAR** (interferometria de radar) compara a *fase* da onda de radar entre duas passagens do satélite. A fase é a posição exata da crista da onda — se o chão afundou 1 cm entre as duas passagens, a onda volta deslocada e você lê esse centímetro. É assim que se mede milímetro.
 - **Coerência** é o quanto a fase das duas imagens ainda se parece, numa escala de 0 a 1. Se a superfície mudou de *forma* entre as passagens, a fase vira ruído e não há medida nenhuma. O que importa é isto: a coerência não é "qualidade do processamento", é **presença ou ausência de informação**. Não existe software que recupere fase perdida.
 
-A medição foi rodada no Earth Engine, via conta de serviço, no dataset global de coerência Sentinel-1 (Kellndorfer et al., *Scientific Data* 2022). Polígono do município de Florianópolis usado na medição: 43.836 ha. (A malha municipal oficial do IBGE mede 67.531 ha porque inclui as águas das baías Norte e Sul; conferido em 2026-12-04. As porcentagens abaixo são sobre o polígono da medição.)
+A medição foi rodada no Earth Engine, via conta de serviço, no dataset global de coerência Sentinel-1 (Kellndorfer et al., *Scientific Data* 2022). Polígono do município de Florianópolis usado na medição: 43.836 ha. (A malha municipal oficial do IBGE mede 67.484 ha porque inclui as águas das baías Norte e Sul; conferido em 2026-12-04. As porcentagens abaixo são sobre o polígono da medição.)
 
 | Alvo | Coerência mediana (12 dias, VV) |
 |---|---|

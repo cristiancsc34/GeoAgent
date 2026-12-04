@@ -8,7 +8,7 @@
 
 An AI agent for satellite analysis, built for Portuguese speakers. *Agente Satélite* is Portuguese for "satellite agent". You ask in plain words; the agent (Claude Code) **measures** in Google Earth Engine with the right official boundary, **double-checks** the number before handing it over, and **explains** it from notes that say what was actually tested. Under the hood there are three parts:
 
-- **Python helpers** (`agente_satelite/`) for headless Earth Engine access through a service account, area calculations that pick the right metric projection, official Brazilian boundaries (IBGE 2022 census neighborhoods), client-supplied polygons (KML/KMZ/shapefile/GeoJSON/GPKG), and interactive HTML / static PNG map reports.
+- **Python helpers** (`agente_satelite/`) for headless Earth Engine access through a service account, area measured on the ellipsoid (geodesic area, free of projection distortion), official Brazilian boundaries (IBGE 2022 census neighborhoods), client-supplied polygons (KML/KMZ/shapefile/GeoJSON/GPKG), and interactive HTML / static PNG map reports.
 - **A Portuguese-language knowledge base** (`knowledge/`) of hand-written procedure notes on change detection, canopy height, cloud masking, accuracy assessment, InSAR, Brazilian reference datasets (MapBiomas, PRODES, DETER), DuckDB spatial SQL and more. Each note says what was actually tested and what was not.
 - **Claude Code skills** (`.claude/skills/`):
   - `pesquisa-profunda` — deep research with **adversarial verification**: every finding is handed to a second agent whose job is to knock it down, then measured in Earth Engine when possible, then archived as a note.
@@ -25,31 +25,32 @@ GIS analysts, students and researchers who want to do real geospatial analysis w
 ## Why use it
 
 - **Earth Engine from Python, no browser.** Run, schedule and hand scripts to Claude Code instead of pasting code into the Code Editor.
-- **Areas measured correctly.** The right metric projection is picked automatically (SIRGAS 2000 UTM in Brazil). Area computed in degrees, or in the wrong UTM zone, is silently wrong.
+- **Areas measured correctly.** Area is computed on the ellipsoid (geodesic area), with no projection distortion. For Florianópolis the code gives 67,484.3 ha for the municipal boundary; IBGE states 67,484.4 ha. Area computed in degrees, or in a flat projection such as UTM, is silently wrong (UTM is off by up to 0.2%).
 - **Official boundaries.** IBGE 2022 census neighborhoods. A lesson documented here: looking up neighborhood boundaries in OpenStreetMap by name got the area of two Florianópolis neighborhoods wrong by 67% and 124%.
 - **An agent that tries to disprove itself.** `pesquisa-profunda` hands every finding to a second agent whose job is to knock it down; `validar-entrega` stops a number before it reaches a report.
-- **Sourced and honest.** Every note cites book and page, and says whether the procedure was actually run.
+- **Sourced and honest.** Every note cites its source (book and page, paper or official docs) and states its status: `validado` (actually run), `fontes verificadas` (numbers checked against the original publication) or `não validado` (not run yet).
 
 ## Why try it
 
-- **About 10 minutes, free.** Tests need no credentials; the IBGE neighborhood example needs no Earth Engine account.
+- **About 10 minutes, free.** The Python package works on its own, with no Claude Code and no account: tests need no credentials and the IBGE neighborhood example needs no Earth Engine account. The skills need [Claude Code](https://claude.com/claude-code), which requires a paid Anthropic account.
 - **See the pattern working.** Adversarial-verification skills are a way of using AI agents that applies well beyond GIS.
 - **Your test improves it.** Bugs become issues; `good first issue` tickets are scoped for first-time open-source contributors.
 
 ```bash
 git clone https://github.com/cristiancsc34/GeoAgent.git
 cd GeoAgent
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 pytest                                   # offline, no credentials
 python examples/bairros_ibge.py          # official IBGE neighborhoods + HTML map, no key at all
-claude                                   # opens Claude Code with the skills loaded
+claude                                   # optional: opens Claude Code with the skills loaded
 ```
 
 The neighborhood example produces this map (here, Florianópolis):
 
 ![The 91 official neighborhoods of Florianópolis according to IBGE, outlined in orange over satellite imagery. Much of the island has no outline.](docs/img/bairros-florianopolis.jpg)
 
-*Florianópolis's 91 official neighborhoods (IBGE 2022 census) add up to 17,672 ha, only 26% of the municipality. Anyone using the sum of neighborhoods as "the city's area" would be off by almost four times. This is the kind of trap the toolkit documents and tests. Background: Esri World Imagery.*
+*Florianópolis's 91 official neighborhoods (IBGE 2022 census) add up to 17,660 ha, only 26% of the municipality. Anyone using the sum of neighborhoods as "the city's area" would be off by almost four times. This is the kind of trap the toolkit documents and tests. Background: Esri World Imagery.*
 
 ## What you get
 
@@ -160,7 +161,7 @@ docs/img/             README images
 ## Honest limits
 
 - Notes marked `[ ] não validado` describe procedures that were not run yet. Treat them as a starting point.
-- `aoi_municipio` uses FAO GAUL 2015, an approximate international boundary. For formal documents in Brazil use the IBGE boundary.
+- `aoi_municipio` uses FAO GAUL 2015, an approximate international boundary. For formal documents in Brazil use the IBGE boundary. Neighborhoods already have their own function; the IBGE municipal boundary does not yet (issue #3).
 - IBGE's neighborhood layer only covers areas the city defined as official neighborhoods (26% of Florianópolis). And the official municipal boundary can include water: Florianópolis's includes its bays. Details in [knowledge/notes/limites-oficiais-ibge-osm.md](knowledge/notes/limites-oficiais-ibge-osm.md) (Portuguese).
 - Earth Engine datasets get deprecated. If you see a deprecation warning, update the dataset ID before trusting a number.
 - The knowledge base cites three books by Qiusheng Wu by title and page. It contains summaries in our own words, not book text, and the books are not distributed here.

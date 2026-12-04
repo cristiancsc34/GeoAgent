@@ -25,7 +25,10 @@ Thanks for helping. Portuguese or English are both fine for issues and pull requ
 
 - **Write in your own words. Never copy text from books, papers or paywalled PDFs.** Cite the source by title, author and page (for example: `Fonte: Qiusheng Wu, *GeoAI with Python* (2026), p. 223-236`). Short quotes from papers are fine when marked as quotes and attributed.
 - Do not add PDFs or other copyrighted files to the repository.
-- Mark anything you did not run yourself as `[ ] não validado — testar rodando`. When you validate it, change it to `[x] validado` with the date and the result.
+- Every note starts with one of three status markers:
+  - `[x] validado` — you ran it yourself; write the date and the result.
+  - `[x] fontes verificadas` — every number was checked against the original publication, but the procedure was not run here.
+  - `[ ] não validado — testar rodando` — described, not run or checked yet. When you validate it, change the marker and add the date and the result.
 - Put the bad news first, with the number.
 - Add a line for the new note in `knowledge/README.md`.
 

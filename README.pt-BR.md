@@ -8,7 +8,7 @@
 
 Um agente de IA para análise de satélite em português. Você pede com suas palavras; o agente (Claude Code) **mede** no Google Earth Engine com o limite oficial certo, **confere** o número antes de entregar e **explica** com base em notas que dizem o que foi testado. Por dentro, são três peças:
 
-- **Helpers em Python** (`agente_satelite/`) para acessar o Earth Engine sem navegador (via conta de serviço), calcular área na projeção métrica certa, usar limites oficiais do Brasil (bairros do Censo 2022 do IBGE), ler polígonos enviados por terceiros (KML/KMZ/shapefile/GeoJSON/GPKG) e gerar mapas HTML interativos e PNG estáticos.
+- **Helpers em Python** (`agente_satelite/`) para acessar o Earth Engine sem navegador (via conta de serviço), calcular área no elipsoide (área geodésica, sem a distorção das projeções), usar limites oficiais do Brasil (bairros do Censo 2022 do IBGE), ler polígonos enviados por terceiros (KML/KMZ/shapefile/GeoJSON/GPKG) e gerar mapas HTML interativos e PNG estáticos.
 - **Uma base de conhecimento em português** (`knowledge/`) com notas de procedimento escritas à mão: detecção de mudança, altura de dossel, máscara de nuvem, avaliação de acurácia, InSAR, datasets brasileiros de referência (MapBiomas, PRODES, DETER), SQL espacial com DuckDB e mais. Cada nota diz o que foi testado de verdade e o que não foi.
 - **Skills do Claude Code** (`.claude/skills/`):
   - `pesquisa-profunda` — pesquisa a fundo com **verificação adversarial**: cada achado vai para um segundo agente cuja tarefa é derrubá-lo; depois, quando dá, mede-se no Earth Engine; por fim, o resultado vira nota.
@@ -25,14 +25,14 @@ Analistas de GIS, estudantes e pesquisadores que querem fazer análise geoespaci
 ## Por que usar
 
 - **Earth Engine em Python, sem abrir o navegador.** Em vez de colar código no Code Editor, você roda um script, agenda e deixa o Claude Code trabalhar com ele.
-- **Área medida do jeito certo.** O código escolhe sozinho a projeção métrica (SIRGAS 2000 UTM no Brasil). Área calculada em graus, ou na zona UTM errada, dá número errado sem avisar.
+- **Área medida do jeito certo.** A área é calculada no elipsoide (área geodésica), sem a distorção de projeção nenhuma. Em Florianópolis, o código dá 67.484,3 ha para a malha municipal; o IBGE declara 67.484,4 ha. Área calculada em graus, ou numa projeção plana como a UTM, dá número errado sem avisar (a UTM erra até 0,2%).
 - **Limite oficial, não aproximado.** Traz os bairros do Censo 2022 do IBGE. Lição documentada aqui: buscar o limite de bairro no OpenStreetMap pelo nome errou a área de dois bairros de Florianópolis em 67% e 124%.
 - **IA que tenta se desmentir antes de responder.** A skill `pesquisa-profunda` manda cada achado para um segundo agente cuja tarefa é derrubá-lo. A `validar-entrega` barra o número antes de ele ir para um relatório: fonte independente, margem de erro, nuvem, sazonalidade, limite errado, dataset descontinuado.
-- **Em português, com fonte e com status.** Cada nota cita o livro e a página, e diz se o procedimento foi rodado de verdade (`validado`) ou não (`não validado`).
+- **Em português, com fonte e com status.** Cada nota cita a fonte (livro e página, artigo ou documentação oficial) e diz o status: `validado` (rodado de verdade), `fontes verificadas` (números conferidos na publicação original) ou `não validado`.
 
 ## Por que testar
 
-- **Leva uns 10 minutos e não custa nada.** Os testes rodam sem nenhuma credencial (`pytest`). O exemplo de bairros do IBGE roda sem Earth Engine, só com internet.
+- **Leva uns 10 minutos e não custa nada.** O pacote Python funciona sozinho, sem Claude Code e sem conta nenhuma: os testes rodam sem credencial (`pytest`) e o exemplo de bairros do IBGE roda sem Earth Engine, só com internet. As skills pedem o [Claude Code](https://claude.com/claude-code), que exige uma conta paga da Anthropic.
 - **Você vê o padrão funcionando.** Skills com verificação adversarial são uma forma de usar agente de IA que vale fora do GIS. Aqui elas estão aplicadas num problema real, com o código ao lado.
 - **Seu teste melhora o kit.** Erro encontrado vira issue; ideia vira melhoria. As issues marcadas `good first issue` são pensadas para quem quer fazer a primeira contribuição open source.
 
@@ -41,17 +41,18 @@ Roteiro de teste rápido:
 ```bash
 git clone https://github.com/cristiancsc34/GeoAgent.git
 cd GeoAgent
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 pytest                                   # testes offline, sem credencial
 python examples/bairros_ibge.py          # bairros oficiais do IBGE + mapa HTML, sem chave nenhuma
-claude                                   # abre o Claude Code com as skills carregadas
+claude                                   # opcional: abre o Claude Code com as skills carregadas
 ```
 
 O exemplo de bairros gera este mapa (aqui, Florianópolis):
 
 ![Os 91 bairros oficiais de Florianópolis segundo o IBGE, contornados em laranja sobre imagem de satélite. Boa parte da ilha fica sem contorno.](docs/img/bairros-florianopolis.jpg)
 
-*Os 91 bairros oficiais de Florianópolis (IBGE, Censo 2022) somam 17.672 ha, só 26% do município. Quem usasse a soma dos bairros como "área da cidade" erraria por quase quatro vezes. É esse tipo de armadilha que o kit documenta e testa. Fundo: Esri World Imagery.*
+*Os 91 bairros oficiais de Florianópolis (IBGE, Censo 2022) somam 17.660 ha, só 26% do município. Quem usasse a soma dos bairros como "área da cidade" erraria por quase quatro vezes. É esse tipo de armadilha que o kit documenta e testa. Fundo: Esri World Imagery.*
 
 ## O que você ganha
 
@@ -167,7 +168,7 @@ docs/img/             imagens do README
 ## Limites, ditos com honestidade
 
 - Notas marcadas `[ ] não validado` descrevem procedimentos que ainda não foram rodados. Use como ponto de partida.
-- `aoi_municipio` usa o FAO GAUL 2015, um limite internacional aproximado. Para documento formal no Brasil, use o limite do IBGE.
+- `aoi_municipio` usa o FAO GAUL 2015, um limite internacional aproximado. Para documento formal no Brasil, use o limite do IBGE. Os bairros já têm função própria; a malha municipal do IBGE ainda não (issue #3).
 - A malha de bairros do IBGE só cobre onde a prefeitura definiu bairro oficial (em Florianópolis, 26% do município). E a malha municipal oficial pode incluir água: a de Florianópolis inclui as baías. Detalhes em [knowledge/notes/limites-oficiais-ibge-osm.md](knowledge/notes/limites-oficiais-ibge-osm.md).
 - Datasets do Earth Engine são descontinuados. Se aparecer aviso de deprecation, atualize o ID antes de confiar no número.
 - A base de conhecimento cita três livros de Qiusheng Wu por título e página. Ela traz resumos com palavras próprias, não texto dos livros, e os livros não são distribuídos aqui.

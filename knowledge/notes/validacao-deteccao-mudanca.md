@@ -5,6 +5,8 @@ conhecimento de domínio (marcado como [domínio]).
 
 Material de estudo — reescrito com palavras próprias, não transcrito.
 
+[ ] não validado — roteiro de validação; ainda não foi rodado de ponta a ponta neste repositório
+
 ## A ideia central (por que desconfiar do resultado é correto)
 O livro é explícito: dois pixels da mesma área em datas diferentes quase nunca
 têm o mesmo valor — e a maior parte dessa diferença **não é mudança real na
@@ -68,14 +70,15 @@ O padrão-ouro. Pegar N pontos apontados como "mudou", conferir num dado
 independente e mais fino (imagem submétrica, foto aérea, visita, Street View) e
 contar acertos/erros. É o que alimenta a matriz de confusão (item C).
 
-### C. Matriz de confusão + índice Kappa (livro p.119-121; Kappa é [domínio])
+### C. Matriz de confusão (livro p.119-121) e por que não o Kappa [domínio]
 Métrica formal de acurácia temática:
 - Monta-se: linhas = realidade (mudou / não mudou), colunas = o que o modelo
   disse. Diagonal = acertos.
-- Precisão do usuário / do produtor, acurácia global, e o **Kappa** (concordância
-  além do acaso) — Kappa é o número que relatório técnico de SR costuma exigir.
-- ATENÇÃO: o livro geoai NÃO cobre Kappa (lacuna anotada) — vem da literatura
-  clássica de sensoriamento remoto; complementar de outra fonte para laudo.
+- Precisão do usuário e do produtor por classe, acurácia global e, para área,
+  a estimativa com intervalo de confiança (Olofsson et al. 2014).
+- O **Kappa** ainda aparece em muito relatório, mas a literatura atual o
+  desaconselha (Pontius & Millones 2011): não acrescenta nada à matriz e
+  confunde. Se for exigido, informe, mas não decida por ele.
 - Trade-off do limiar: baixar o limiar detecta mais (mais falso positivo); subir
   detecta menos (perde mudança real). A escolha depende do custo de cada erro —
   para fiscalização, falso negativo costuma ser mais caro.
@@ -108,5 +111,5 @@ Um número bitemporal de 2 meses é uma TRIAGEM exploratória, não um laudo. As
 de sempre (luz, nuvem, ângulo, polígono) são reais e têm nome técnico no livro.
 Para virar informação defensável, o caminho é: (1) mesma estação entre anos,
 (2) concordância de 2-3 métodos independentes, (3) validação de pontos com
-referência de alta resolução gerando matriz de confusão + Kappa, e idealmente
+referência de alta resolução gerando matriz de confusão e área com intervalo de confiança, e idealmente
 (4) um cruzamento com radar SAR, que zera de uma vez os erros de nuvem e luz.

@@ -6,10 +6,9 @@ brasileiros). IDs de asset NÃO conferidos contra o catálogo — verificar ante
 
 ## Por que isso importa
 O Hansen Global Forest Change (muito usado em scripts de exemplo) é global e genérico: "perda de
-cobertura de árvore" sem distinguir tipo de vegetação nem legalidade. Para trabalhar com
-clientes brasileiros — prefeituras, órgãos ambientais, propriedades rurais — os datasets
-nacionais são a referência que o cliente conhece e que relatórios técnicos citam. Quem
-oferece serviço de sensoriamento remoto no Brasil precisa saber os três abaixo.
+cobertura de árvore" sem distinguir tipo de vegetação nem legalidade. No Brasil, prefeituras,
+órgãos ambientais, pesquisadores e relatórios técnicos usam os datasets nacionais como
+referência. Quem faz sensoriamento remoto no Brasil precisa conhecer os três abaixo.
 
 ## Os três datasets
 
@@ -25,28 +24,34 @@ oferece serviço de sensoriamento remoto no Brasil precisa saber os três abaixo
   algo que o MapBiomas já entrega validado.
 
 ### PRODES (INPE) — taxa oficial de desmatamento
-- O número OFICIAL do governo brasileiro para desmatamento por corte raso na Amazônia
-  Legal e Cerrado, anual. É a referência citada em política pública e imprensa.
-- Dados abertos via TerraBrasilis (terrabrasilis.dpi.inpe.br); também há espelhos no GEE.
-- Uso: quando o cliente pergunta "quanto desmatou", o número que ele espera ver bater é o
-  do PRODES, não o do Hansen (metodologias diferem: PRODES = corte raso ≥ 6,25 ha).
+- O número OFICIAL do governo brasileiro para desmatamento por corte raso, anual. Nasceu na
+  Amazônia Legal e hoje cobre **todos os biomas**: Amazônia, Cerrado, Mata Atlântica,
+  Caatinga, Pampa e Pantanal (há também o mosaico "PRODES Brasil"). É a referência citada em
+  política pública e imprensa.
+- Dados abertos via TerraBrasilis (terrabrasilis.dpi.inpe.br/downloads); também há espelhos no GEE.
+- Uso: quando alguém pergunta "quanto desmatou", o número que se espera ver bater é o do
+  PRODES, não o do Hansen. As metodologias diferem: a área mínima mapeada do PRODES muda de
+  bioma para bioma (na Amazônia, historicamente 6,25 ha); conferir na documentação do bioma.
 
 ### DETER (INPE) — alertas quase em tempo real
 - Alertas de desmatamento/degradação em dias (não anual), usados para fiscalização.
   Menos precisos que PRODES, mas rápidos — é o sistema que dispara operação de campo.
-- Uso prático: o conceito do DETER (alerta rápido → verificação) é exatamente o modelo
-  de produto de "detecção de construção irregular": triagem automática frequente + análise
-  fina só nas áreas sinalizadas (mesma lógica da triagem AlphaEarth já validada).
+- Cobre só **Amazônia e Cerrado**.
+- Lição de método: o desenho do DETER (alerta rápido → verificação) serve para qualquer
+  detecção de mudança, como construção irregular: triagem automática frequente e análise
+  fina só nas áreas sinalizadas (a mesma lógica da triagem com embeddings da nota
+  [geoai-embeddings-gee-alphaearth.md](geoai-embeddings-gee-alphaearth.md)).
 
 ## Limitações regionais relevantes
-- PRODES/DETER cobrem Amazônia e Cerrado — NÃO cobrem Mata Atlântica (bioma de
-  Florianópolis/SC). Para Mata Atlântica, a referência é o Atlas da SOS Mata Atlântica
-  (com INPE) e o próprio MapBiomas (que cobre todos os biomas).
-- Ou seja, para Florianópolis: MapBiomas é o dataset brasileiro mais útil;
-  PRODES/DETER entram se o projeto expandir para Amazônia/Cerrado.
+- O DETER cobre só Amazônia e Cerrado. O PRODES cobre todos os biomas, inclusive a Mata
+  Atlântica (bioma de Florianópolis/SC). (Corrigido em 2026-12-04: uma versão anterior
+  desta nota dizia que o PRODES não cobria a Mata Atlântica. A página de downloads do
+  TerraBrasilis lista "PRODES (Desmatamento)" para Mata Atlântica, Caatinga, Pampa e Pantanal.)
+- Para a Mata Atlântica há ainda o Atlas da SOS Mata Atlântica (com o INPE). O MapBiomas
+  cobre todos os biomas e continua sendo o mais útil para uso e cobertura do solo em geral.
 
 ## Próximo passo prático quando for usar
 1. Buscar "MapBiomas" no catálogo do GEE e anotar o ID da coleção mais recente.
 2. Escrever script headless comparando classe MapBiomas entre dois anos num município.
-3. Cruzar as áreas "mudou de classe" com a triagem AlphaEarth — onde os dois concordam,
-   a confiança da detecção é bem maior.
+3. Cruzar as áreas "mudou de classe" com uma triagem por embeddings (AlphaEarth): onde os
+   dois concordam, a confiança da detecção é bem maior.

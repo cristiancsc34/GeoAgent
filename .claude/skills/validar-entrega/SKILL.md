@@ -61,8 +61,12 @@ Escolha pelo menos uma:
 
 ### 6. A classificação tem matriz de confusão?
 
-Acurácia global e Kappa, sempre. Sem isso, quem lê não sabe em que classe
-pode confiar. `knowledge/notes/geoai-avaliacao-acuracia.md`
+Matriz de confusão com acurácia do usuário e do produtor **por classe**,
+acurácia global e, quando o número é área, a área estimada com intervalo de
+confiança (Olofsson et al. 2014). Sem isso, quem lê não sabe em que classe pode
+confiar. Kappa não: a literatura atual desaconselha (Pontius & Millones 2011),
+porque não diz nada que a matriz já não diga. Se um edital exigir Kappa,
+informe, mas não decida nada por ele. `knowledge/notes/geoai-avaliacao-acuracia.md`
 
 ### 7. O resultado é fisicamente plausível?
 
@@ -81,7 +85,8 @@ duas datas e erosão de 50 m). A mudança real caiu de 49 ha para cerca de 14 ha
 
 Três frases que têm que estar lá:
 
-1. **O número, com a margem.** "X hectares, com acurácia global de Y% e Kappa Z."
+1. **O número, com a margem.** "X hectares (intervalo de 95%: A a B ha), com
+   acurácia do usuário de Y% para a classe mudança."
 2. **Como foi validado.** "Cruzado com radar Sentinel-1; dos X ha detectados no
    óptico, Y ha confirmados nas duas fontes."
 3. **O limite.** O que este resultado **não** diz. Triagem exploratória não é

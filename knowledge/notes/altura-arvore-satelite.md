@@ -3,6 +3,8 @@ Fonte: pesquisa multiagente 2026-07-24 com verificação adversarial contra
 fontes primárias (papers originais + catálogo GEE). Não vem dos 3 livros de referência
 — é conhecimento externo, cada RMSE conferido na publicação de origem.
 
+[x] fontes verificadas — números conferidos nas publicações de origem; os métodos não foram rodados de ponta a ponta neste repositório
+
 ## Verdade de partida
 **Erro zero por satélite não existe.** Todo satélite ESTIMA ou AMOSTRA altura;
 nenhum mede árvore por árvore com o solo por baixo. Sub-métrico (RMSE 0,3-1,25 m)

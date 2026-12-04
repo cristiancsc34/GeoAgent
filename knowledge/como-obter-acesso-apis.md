@@ -30,7 +30,7 @@ Nunca coloque chave, token ou senha em nota, script, issue ou commit.
 
 | Serviço | Onde conseguir | O que você ganha | Custo |
 |---|---|---|---|
-| **Microsoft Planetary Computer** | Portal de chave: [planetarycomputer.developer.azure-api.net](https://planetarycomputer.developer.azure-api.net/) | Chave de assinatura (aumenta o limite de requisições; a leitura básica funciona até sem chave) | Grátis |
+| **Microsoft Planetary Computer** | Sem cadastro: a biblioteca Python `planetary-computer` gera sozinha o token de leitura (`planetary_computer.sign`). Veja [Using tokens for data access](https://planetarycomputer.microsoft.com/docs/concepts/sas/). O antigo portal de chaves de assinatura não respondia em 2026-12-04. | Leitura do catálogo STAC e dos arquivos (Sentinel, Landsat e outros) | Grátis |
 | **Copernicus Data Space Ecosystem** (fonte oficial da ESA para Sentinel-1 e Sentinel-2) | Cadastro: [dataspace.copernicus.eu](https://dataspace.copernicus.eu/) → "Register". Credencial de API (cliente OAuth) nas configurações de usuário do [Sentinel Hub Dashboard](https://www.sentinel-hub.com/explore/copernicus-data-space-ecosystem/) | Client ID + secret para STAC, openEO e Sentinel Hub API | Grátis, com cota |
 | **NASA Earthdata** (dados como EMIT e PACE) | [urs.earthdata.nasa.gov](https://urs.earthdata.nasa.gov/) → "Register" | Login usado pela biblioteca Python `earthaccess` | Grátis |
 | **USGS EarthExplorer / API M2M** (Landsat fora do Earth Engine) | Conta: [ers.cr.usgs.gov](https://ers.cr.usgs.gov/) → pedido de acesso M2M: [ers.cr.usgs.gov/profile/access](https://ers.cr.usgs.gov/profile/access) (escolha "MACHINE"; **a aprovação leva alguns dias**) | API de busca e download de Landsat | Grátis |
@@ -60,7 +60,7 @@ Nunca coloque chave, token ou senha em nota, script, issue ou commit.
 ## Fontes
 
 - [Service Accounts — Google Earth Engine](https://developers.google.com/earth-engine/guides/service_account)
-- [Planetary Computer API Management portal](https://planetarycomputer.developer.azure-api.net/) e [Using Tokens for Data Access](https://planetarycomputer.microsoft.com/docs/concepts/sas/)
+- [Planetary Computer — Using Tokens for Data Access](https://planetarycomputer.microsoft.com/docs/concepts/sas/)
 - [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/) e [APIs](https://dataspace.copernicus.eu/analyse/apis)
 - [USGS M2M API](https://m2m.cr.usgs.gov/) e [pedido de acesso](https://ers.cr.usgs.gov/profile/access)
 - [Moondream Cloud](https://moondream.ai/blog/announcing-moondream-cloud)

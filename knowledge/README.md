@@ -9,7 +9,7 @@ consulta (a mesma que a skill `pesquisa-profunda` segue):
    Os livros **não** estão neste repositório (direito autoral).
 
 Legenda de status: **validado** = rodado de verdade, com data e resultado na nota;
-**verificado** = fontes conferidas por verificação adversarial, sem rodar tudo;
+**verificado** (marcador `[x] fontes verificadas`) = fontes conferidas por verificação adversarial, sem rodar tudo;
 **não validado** = procedimento descrito, ainda não testado. Use como ponto de partida.
 
 ## Notas (`notes/`)
