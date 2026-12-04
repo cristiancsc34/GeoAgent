@@ -1,0 +1,67 @@
+"""Testes que rodam sem internet e sem credencial do Earth Engine."""
+import json
+
+import geopandas as gpd
+import pytest
+from shapely.geometry import box
+
+from geo_claude_toolkit import gee_helpers
+from geo_claude_toolkit.limites import area_ha_arquivo, crs_metrico
+
+
+def _gdf(oeste, sul, leste, norte):
+    return gpd.GeoDataFrame(geometry=[box(oeste, sul, leste, norte)], crs="EPSG:4326")
+
+
+def test_crs_metrico_florianopolis_usa_sirgas_utm_22s():
+    assert crs_metrico(_gdf(-48.6, -27.7, -48.4, -27.4)) == "EPSG:31982"
+
+
+def test_crs_metrico_manaus_usa_sirgas_utm_20s():
+    # centro em -60,2: zona 20 (a zona 21 começa exatamente em -60,0)
+    assert crs_metrico(_gdf(-60.3, -3.2, -60.1, -3.0)) == "EPSG:31980"
+
+
+def test_crs_metrico_fora_do_brasil_usa_wgs84_utm():
+    # Lisboa, hemisfério norte, zona 29
+    assert crs_metrico(_gdf(-9.2, 38.7, -9.1, 38.8)) == "EPSG:32629"
+
+
+def test_crs_metrico_poligono_largo_usa_lambert_equivalente():
+    assert crs_metrico(_gdf(-60.0, -20.0, -50.0, -10.0)).startswith("+proj=laea")
+
+
+def test_area_ha_arquivo_quadrado_de_1km(tmp_path):
+    # Quadrado de ~1 km x 1 km em UTM 22S, convertido para lon/lat.
+    utm = gpd.GeoDataFrame(geometry=[box(740000, 6940000, 741000, 6941000)], crs="EPSG:31982")
+    arquivo = tmp_path / "quadrado.geojson"
+    arquivo.write_text(utm.to_crs("EPSG:4326").to_json(), encoding="utf-8")
+    assert area_ha_arquivo(arquivo) == pytest.approx(100.0, rel=1e-3)
+
+
+def test_area_ha_arquivo_sem_crs_assume_wgs84(tmp_path):
+    gj = {"type": "FeatureCollection", "features": [{
+        "type": "Feature", "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [[
+            [-48.50, -27.60], [-48.49, -27.60], [-48.49, -27.59], [-48.50, -27.59], [-48.50, -27.60]]]},
+    }]}
+    arquivo = tmp_path / "sem_crs.geojson"
+    arquivo.write_text(json.dumps(gj), encoding="utf-8")
+    # ~0,01° x 0,01° nessa latitude ≈ 0,99 km x 1,11 km ≈ 109 ha
+    assert 100 < area_ha_arquivo(arquivo) < 120
+
+
+def test_conectar_sem_configuracao_da_erro_claro(monkeypatch):
+    monkeypatch.delenv("EE_KEY_PATH", raising=False)
+    monkeypatch.delenv("EE_PROJECT", raising=False)
+    monkeypatch.setattr(gee_helpers, "_inicializado", False)
+    with pytest.raises(gee_helpers.ConfiguracaoAusente, match="EE_KEY_PATH"):
+        gee_helpers.conectar()
+
+
+def test_conectar_com_chave_inexistente_da_erro_claro(monkeypatch, tmp_path):
+    monkeypatch.setenv("EE_KEY_PATH", str(tmp_path / "nao-existe.json"))
+    monkeypatch.setenv("EE_PROJECT", "projeto-teste")
+    monkeypatch.setattr(gee_helpers, "_inicializado", False)
+    with pytest.raises(gee_helpers.ConfiguracaoAusente, match="não existe"):
+        gee_helpers.conectar()

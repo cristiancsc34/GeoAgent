@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geo-claude-toolkit"
+version = "0.1.0"
+description = "Claude Code + Google Earth Engine toolkit for remote sensing: Python helpers, a Portuguese-language knowledge base and Claude Code skills."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Cristian Crispim" }]
+requires-python = ">=3.10"
+keywords = ["remote-sensing", "earth-engine", "gis", "claude-code", "brazil", "ibge"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Natural Language :: Portuguese (Brazilian)",
+]
+# Only what the code imports: ee, geopandas, shapely, folium.
+dependencies = [
+    "earthengine-api>=1.0",
+    "geopandas>=1.0",
+    "shapely>=2.0",
+    "folium>=0.15",
+]
+
+[project.optional-dependencies]
+# DuckDB is used by the knowledge-base notes (spatial SQL), not by the package code.
+duckdb = ["duckdb>=1.0"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/cristiancsc34/geo-claude-toolkit"
+Issues = "https://github.com/cristiancsc34/geo-claude-toolkit/issues"
+
+[tool.setuptools]
+packages = ["geo_claude_toolkit"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

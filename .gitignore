@@ -1,0 +1,45 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Credentials: never commit these ---
+# Earth Engine service-account keys and any other credential JSON.
+.secrets/
+*.json.key
+service-account*.json
+*-key.json
+*_key.json
+*credentials*.json
+client_secret*.json
+.env
+.env.*
+
+# --- Downloaded/cached data (GEO_DATA_DIR default) and outputs ---
+data/
+*.gpkg
+*.tif
+*.tiff
+
+# --- Copyrighted books/PDFs: do not add ---
+*.pdf
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Claude Code local state (skills ARE versioned) ---
+.claude/*
+!.claude/skills/
