@@ -22,7 +22,7 @@ Legenda de status: **validado** = rodado de verdade, com data e resultado na not
 ### Detecção de mudança e validação
 | Nota | Status |
 |---|---|
-| [Como validar detecção de mudança — fontes de erro e formas de conferir](notes/validacao-deteccao-mudanca.md) | material de estudo + checklist |
+| [Como validar detecção de mudança — fontes de erro e formas de conferir](notes/validacao-deteccao-mudanca.md) | não validado (roteiro + checklist) |
 | [Detecção de mudança: métodos clássicos e deep learning](notes/geoai-deteccao-mudanca.md) | não validado |
 | [Satellite embeddings + Random Forest + AlphaEarth no Earth Engine](notes/geoai-embeddings-gee-alphaearth.md) | não validado |
 | [Timelapse no Earth Engine — detecção visual de mudança](notes/gispro-timelapse-change-detection.md) | não validado |

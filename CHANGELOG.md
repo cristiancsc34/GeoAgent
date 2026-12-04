@@ -27,7 +27,8 @@ Primeira versão pública. / First public release.
 - KML/KMZ com várias pastas: só a primeira era lida (um arquivo com duas glebas de 109 ha dava 109 ha). Agora lê todas.
 - `crs_metrico` ao norte do equador: as zonas 23 a 26 caíam em códigos do hemisfério sul.
 - Cache do OpenStreetMap: "Centro, Florianópolis" e "Centro, São Paulo" caíam no mesmo arquivo.
-- UF em minúsculas (`"sc"`) dava erro 404; agora funciona, e UF inexistente dá mensagem clara.
+- UF em minúsculas (`"sc"`) dava erro 404; agora funciona, e UF fora das 27 dá mensagem clara sem ir à internet.
+- Segunda rodada da auditoria: pinos e linhas de um KML entravam no recorte enviado ao Earth Engine (agora ficam de fora, com aviso); GPKG com várias camadas lia só a primeira; KMZ com vários `.kml` agora avisa quais ignorou; o nome do arquivo de cache do OSM agora só tem letras e números (antes, uma consulta com "/" ou ".." podia quebrar o caminho ou gravar fora da pasta); polígono que cruza o antimeridiano (±180°) dava área negativa.
 - Notas: o PRODES cobre todos os biomas, inclusive a Mata Atlântica (a nota dizia que não); o Kappa saiu das recomendações de acurácia (Pontius & Millones 2011; Olofsson et al. 2014); link quebrado do Planetary Computer.
 
 ### Medido / Measured

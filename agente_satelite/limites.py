@@ -31,6 +31,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import tempfile
 import time
 import unicodedata
@@ -45,7 +46,6 @@ import pandas as pd
 import pyogrio
 import shapely
 from pyproj import Geod
-from shapely.geometry.polygon import orient
 
 # Nominatim (OSM) exige um User-Agent que identifique a aplicação.
 _UA = {"User-Agent": "agente-satelite (https://github.com/cristiancsc34/GeoAgent)"}
@@ -56,15 +56,20 @@ _UA = {"User-Agent": "agente-satelite (https://github.com/cristiancsc34/GeoAgent
 _GEOD = Geod(ellps="GRS80")
 
 
+def _m2_anel(anel) -> float:
+    lon, lat = anel.coords.xy
+    return abs(_GEOD.polygon_area_perimeter(lon, lat)[0])
+
+
 def _m2_geodesica(geom) -> float:
     """Área em m² de uma geometria em graus (lon/lat), medida no elipsoide.
     Partes que não são polígono (linha, ponto) não têm área."""
     total = 0.0
     for parte in shapely.get_parts(geom):
         if parte.geom_type == "Polygon":
-            # Contorno externo anti-horário e buracos horários: a área sai positiva
-            # e os buracos são descontados.
-            total += _GEOD.geometry_area_perimeter(orient(parte, sign=1.0))[0]
+            # Cada anel em valor absoluto: não depende do sentido em que foi
+            # desenhado, nem quebra em polígono que cruza o antimeridiano (±180°).
+            total += _m2_anel(parte.exterior) - sum(_m2_anel(b) for b in parte.interiors)
         elif parte.geom_type in ("MultiPolygon", "GeometryCollection"):
             total += _m2_geodesica(parte)
     return total
@@ -85,6 +90,13 @@ def _ha_por_feicao(gdf) -> pd.Series:
     return gdf.to_crs("EPSG:4326").geometry.apply(_m2_geodesica) / 10000.0
 
 
+# As 27 unidades da federação, como o IBGE nomeia as pastas.
+UFS = frozenset({
+    "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+    "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+})
+
+
 def _pasta(pasta_dados, sub: str) -> pathlib.Path:
     """Pasta de cache: parâmetro > GEO_DATA_DIR > ./data."""
     base = pasta_dados or os.environ.get("GEO_DATA_DIR") or "data"
@@ -102,8 +114,8 @@ def _gpkg_bairros_uf(uf: str, pasta_dados=None) -> pathlib.Path:
     """Baixa (1x) e devolve o caminho do GeoPackage de bairros do Censo 2022
     para a UF (ex. 'SC' ou 'sc'). Fonte oficial IBGE."""
     uf = str(uf).strip().upper()
-    if len(uf) != 2 or not uf.isalpha():
-        raise ValueError(f"UF inválida: '{uf}'. Use a sigla de duas letras, por exemplo 'SC'.")
+    if uf not in UFS:
+        raise ValueError(f"UF inválida: '{uf}'. Use a sigla de uma das 27 UFs, por exemplo 'SC'.")
     dest = _pasta(pasta_dados, "ibge") / f"{uf}_bairros_CD2022.gpkg"
     if not dest.exists():
         url = ("https://geoftp.ibge.gov.br/organizacao_do_territorio/"
@@ -199,7 +211,11 @@ def limite_osm(consulta: str, cache_slug: str | None = None, pasta_dados=None) -
     # O nome do cache leva um resumo (hash) da consulta inteira: "Centro, Florianópolis"
     # e "Centro, São Paulo" não podem cair no mesmo arquivo.
     resumo = hashlib.sha1(_norm(consulta).encode("utf-8")).hexdigest()[:10]
-    slug = cache_slug or f"{_norm(consulta).split(',')[0].strip().replace(' ', '-')}-{resumo}"
+    legivel = cache_slug or _norm(consulta).split(",")[0]
+    # Só letras e números no nome do arquivo: barra, "..", ":" e "?" quebram o
+    # caminho (ou saem da pasta de cache) e são proibidos no Windows.
+    legivel = re.sub(r"[^a-z0-9]+", "-", _norm(legivel)).strip("-")[:50] or "consulta"
+    slug = legivel if cache_slug else f"{legivel}-{resumo}"
     cache = _pasta(pasta_dados, "osm") / f"{slug}.geojson"
     if cache.exists():
         gj = json.loads(cache.read_text(encoding="utf-8"))
@@ -266,8 +282,9 @@ LIMITE_VERTICES = 8000      # acima disso o Earth Engine recusa a requisição
 
 
 def _ler_todas_as_camadas(fonte):
-    """Lê todas as camadas de um KML. Cada pasta (Folder) do Google Earth vira
-    uma camada, e ler só a primeira perderia o resto da área sem aviso."""
+    """Lê todas as camadas de um KML ou GPKG. No Google Earth, cada pasta
+    (Folder) vira uma camada; ler só a primeira perderia o resto da área sem
+    aviso."""
     camadas = [c[0] for c in pyogrio.list_layers(fonte)]
     if len(camadas) <= 1:
         return gpd.read_file(fonte)
@@ -275,7 +292,11 @@ def _ler_todas_as_camadas(fonte):
     partes = [p for p in partes if not p.empty]
     if not partes:
         return gpd.read_file(fonte, layer=camadas[0])
-    return gpd.GeoDataFrame(pd.concat(partes, ignore_index=True), crs=partes[0].crs)
+    crs = next((p.crs for p in partes if p.crs is not None), None)
+    if crs is not None:
+        partes = [p.set_crs(crs) if p.crs is None else p.to_crs(crs) for p in partes]
+    print(f"  {len(camadas)} camadas lidas e juntadas: {', '.join(map(str, camadas))}")
+    return gpd.GeoDataFrame(pd.concat(partes, ignore_index=True), crs=crs)
 
 
 def _ler_arquivo(caminho):
@@ -285,11 +306,16 @@ def _ler_arquivo(caminho):
             kmls = [n for n in z.namelist() if n.lower().endswith(".kml")]
             if not kmls:
                 raise RuntimeError(f"KMZ sem .kml dentro: {caminho.name}")
+            if len(kmls) > 1:
+                # QUEBRA: pelo formato KMZ, só o primeiro .kml é o documento principal;
+                # os outros costumam ser referenciados por ele. Avisar, não juntar.
+                print(f"  AVISO: {caminho.name} tem {len(kmls)} arquivos .kml; lendo só "
+                      f"{kmls[0]}. Ignorados: {', '.join(kmls[1:])}. Confirmar com quem enviou.")
             with tempfile.TemporaryDirectory() as destino:
                 z.extract(kmls[0], destino)
                 # read_file carrega tudo na memória: dá para apagar a pasta depois.
                 return _ler_todas_as_camadas(pathlib.Path(destino) / kmls[0])
-    if ext == ".kml":
+    if ext in (".kml", ".gpkg"):
         return _ler_todas_as_camadas(caminho)
     if ext == ".zip":
         # shapefile zipado — o formato que mais chega por e-mail
@@ -334,6 +360,12 @@ def area_de_arquivo(caminho, simplificar_m=None):
     if not (tipos & {"Polygon", "MultiPolygon"}):
         raise RuntimeError(f"{caminho.name} tem {sorted(tipos)}, não polígono. Para medir área é "
                            "preciso polígono fechado.")
+    # Pinos e linhas (comuns em KML do Google Earth) não são área: ficam fora do
+    # recorte enviado ao Earth Engine.
+    ignorados = int((~gdf.geom_type.isin(["Polygon", "MultiPolygon"])).sum())
+    if ignorados:
+        print(f"  {ignorados} feição(ões) que não são polígono (pino, linha) ficaram de fora.")
+    gdf = gdf[gdf.geom_type.isin(["Polygon", "MultiPolygon"])]
 
     metrico = crs_metrico(gdf)     # só para simplificar em metros
     ha = area_ha_geodesica(gdf)    # sobreposições contam uma vez só
@@ -365,4 +397,4 @@ def area_ha_arquivo(caminho):
     if gdf.crs is None:
         gdf = gdf.set_crs("EPSG:4326")
     gdf = gdf[gdf.geometry.notna() & ~gdf.geometry.is_empty]
-    return area_ha_geodesica(gdf)
+    return area_ha_geodesica(gdf[gdf.geom_type.isin(["Polygon", "MultiPolygon"])])

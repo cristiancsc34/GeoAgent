@@ -129,7 +129,7 @@ Limite oficial de bairro (IBGE, Censo 2022), sem precisar do Earth Engine para a
 ```python
 from agente_satelite.limites import area_ha_ibge, bairro_ibge, bairros_do_municipio
 
-area_ha_ibge("SC", "Florianópolis", "Centro")      # hectares, na zona UTM SIRGAS 2000 certa
+area_ha_ibge("SC", "Florianópolis", "Centro")      # hectares, área geodésica (no elipsoide)
 tabela = bairros_do_municipio("SC", "Florianópolis")  # todos os bairros, com área, do maior ao menor
 geom = bairro_ibge("SC", "Florianópolis", "Centro")  # ee.Geometry, pronto para recortar a análise
 ```

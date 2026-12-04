@@ -1,5 +1,7 @@
 # InSAR — medir deformação de terreno por radar
 
+[x] fontes verificadas — cada número conferido na fonte; as medições de coerência foram rodadas no Earth Engine; o experimento de banda L da seção 5 continua não validado
+
 > Levantamento de 01/10/2026. 13 agentes, 89 itens, 90 limitações e 135 números
 > verificados, com verificação adversarial em cima de cada afirmação.
 > Medições de coerência rodadas no Earth Engine (conta de serviço própria);

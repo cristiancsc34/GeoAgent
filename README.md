@@ -122,7 +122,7 @@ Official neighborhood boundaries (IBGE 2022 census) do not need Earth Engine for
 ```python
 from agente_satelite.limites import area_ha_ibge, bairro_ibge, bairros_do_municipio
 
-area_ha_ibge("SC", "Florianópolis", "Centro")      # hectares, measured in the right SIRGAS 2000 UTM zone
+area_ha_ibge("SC", "Florianópolis", "Centro")      # hectares, geodesic (on the ellipsoid)
 tabela = bairros_do_municipio("SC", "Florianópolis")  # every neighborhood with its area, largest first
 geom = bairro_ibge("SC", "Florianópolis", "Centro")  # ee.Geometry, ready to clip an analysis
 ```

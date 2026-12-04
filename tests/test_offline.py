@@ -217,3 +217,86 @@ def test_cache_osm_separa_bairros_de_mesmo_nome_em_cidades_diferentes(tmp_path, 
         vistos.append(limites.limite_osm(f"Centro, {cidade}", pasta_dados=tmp_path))
     assert vistos[0] != vistos[1]
     assert len(list((tmp_path / "osm").glob("*.geojson"))) == 2
+
+
+# --- Segunda rodada da auditoria (2026-12-04) ---
+
+_KML_PINO_E_GLEBAS = _KML_DUAS_PASTAS.replace("<Document>", """<Document>
+<Folder><name>Pinos</name><Placemark><Point><coordinates>-48.40,-27.50,0</coordinates></Point></Placemark></Folder>""")
+
+
+def test_pino_do_google_earth_fica_fora_do_recorte(tmp_path, monkeypatch):
+    from agente_satelite import limites
+    monkeypatch.setattr(limites.ee, "Geometry", lambda gj: gj)
+    arquivo = tmp_path / "glebas_com_pino.kml"
+    arquivo.write_text(_KML_PINO_E_GLEBAS, encoding="utf-8")
+    recorte = limites.area_de_arquivo(arquivo)
+    assert recorte["type"] in ("Polygon", "MultiPolygon")   # sem o ponto
+    assert area_ha_arquivo(arquivo) == pytest.approx(2 * 109.4, rel=0.01)
+
+
+def test_gpkg_com_duas_camadas_soma_as_duas(tmp_path):
+    arquivo = tmp_path / "duas_camadas.gpkg"
+    for nome, x in [("gleba_a", -48.50), ("gleba_b", -48.40)]:
+        _gdf(x, -27.60, x + 0.01, -27.59).to_file(arquivo, layer=nome, driver="GPKG")
+    assert area_ha_arquivo(arquivo) == pytest.approx(2 * 109.4, rel=0.01)
+
+
+def test_kmz_com_varios_kml_le_o_principal_e_avisa(tmp_path, capsys):
+    import zipfile
+    arquivo = tmp_path / "varios.kmz"
+    um = _KML_DUAS_PASTAS.split("<Folder><name>Gleba B")[0] + "</Document></kml>"
+    with zipfile.ZipFile(arquivo, "w") as z:
+        z.writestr("doc.kml", um)
+        z.writestr("extra.kml", um)
+    assert area_ha_arquivo(arquivo) == pytest.approx(109.4, rel=0.01)
+    assert "extra.kml" in capsys.readouterr().out
+
+
+def test_area_geodesica_poligono_que_cruza_o_antimeridiano():
+    # Uma célula de 1° x 1° atravessando ±180° tem a mesma área que a célula
+    # igual centrada em 0°. Antes saía com sinal trocado.
+    from shapely.geometry import Polygon
+
+    from agente_satelite.limites import area_ha_geodesica
+    cruzando = gpd.GeoSeries([Polygon([(179.5, -17), (-179.5, -17), (-179.5, -16), (179.5, -16)])], crs="EPSG:4326")
+    referencia = gpd.GeoSeries([box(-0.5, -17, 0.5, -16)], crs="EPSG:4326")
+    assert area_ha_geodesica(cruzando) == pytest.approx(area_ha_geodesica(referencia), rel=1e-6)
+
+
+def test_uf_inexistente_falha_sem_ir_a_internet(tmp_path, monkeypatch):
+    from agente_satelite import limites
+
+    def proibido(*a, **k):
+        raise AssertionError("não devia baixar nada")
+
+    monkeypatch.setattr(limites.urllib.request, "urlopen", proibido)
+    for errada in ["XX", "SÇ", "S C", ""]:
+        with pytest.raises(ValueError, match="UF inválida"):
+            limites._gpkg_bairros_uf(errada, tmp_path)
+
+
+def test_nome_do_arquivo_de_cache_osm_e_seguro(tmp_path, monkeypatch):
+    from agente_satelite import limites
+    quadrado = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}
+    corpo = json.dumps([{"class": "boundary", "geojson": quadrado}]).encode()
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, *a):
+            return corpo
+
+    monkeypatch.setattr(limites.urllib.request, "urlopen", lambda *a, **k: _Resp())
+    monkeypatch.setattr(limites.time, "sleep", lambda s: None)
+    monkeypatch.setattr(limites.ee, "Geometry", lambda gj: gj)
+    for consulta in ["Rio/Niterói, RJ", "../../fora, BR", "Saint-Denis: Réunion?", "x" * 300]:
+        limites.limite_osm(consulta, pasta_dados=tmp_path)
+    arquivos = list((tmp_path / "osm").iterdir())
+    assert len(arquivos) == 4                                    # tudo dentro da pasta de cache
+    assert all(len(a.name) < 80 for a in arquivos)
+    assert all(not set(a.stem) - set("abcdefghijklmnopqrstuvwxyz0123456789-") for a in arquivos)
