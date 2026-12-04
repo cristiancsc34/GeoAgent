@@ -2,6 +2,8 @@
 
 **Mede. Confere. Explica.**
 
+[![CI](https://github.com/cristiancsc34/GeoAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/cristiancsc34/GeoAgent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+
 *[Read in English](README.md)*
 
 Um agente de IA para análise de satélite em português. Você pede com suas palavras; o agente (Claude Code) **mede** no Google Earth Engine com o limite oficial certo, **confere** o número antes de entregar e **explica** com base em notas que dizem o que foi testado. Por dentro, são três peças:

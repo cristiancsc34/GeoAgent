@@ -2,6 +2,8 @@
 
 **Measures. Double-checks. Explains.**
 
+[![CI](https://github.com/cristiancsc34/GeoAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/cristiancsc34/GeoAgent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+
 *[Leia em português](README.pt-BR.md)*
 
 An AI agent for satellite analysis, built for Portuguese speakers. *Agente Satélite* is Portuguese for "satellite agent". You ask in plain words; the agent (Claude Code) **measures** in Google Earth Engine with the right official boundary, **double-checks** the number before handing it over, and **explains** it from notes that say what was actually tested. Under the hood there are three parts:
