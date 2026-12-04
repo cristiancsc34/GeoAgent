@@ -88,3 +88,36 @@ def test_conectar_com_chave_inexistente_da_erro_claro(monkeypatch, tmp_path):
     monkeypatch.setattr(gee_helpers, "_inicializado", False)
     with pytest.raises(gee_helpers.ConfiguracaoAusente, match="não existe"):
         gee_helpers.conectar()
+
+
+# --- Bairros oficiais (IBGE), sem download: GeoPackage minúsculo criado no teste ---
+
+@pytest.fixture
+def gpkg_falso(tmp_path, monkeypatch):
+    from agente_satelite import limites
+    quadrado = lambda x, lado: box(740000 + x, 6940000, 740000 + x + lado, 6940000 + lado)
+    utm = gpd.GeoDataFrame({
+        "NM_MUN": ["Florianópolis", "Florianópolis", "São José"],
+        "NM_DIST": ["Florianópolis", "Ingleses", "São José"],
+        "NM_BAIRRO": ["Centro", "Ingleses Norte", "Kobrasol"],
+    }, geometry=[quadrado(0, 1000), quadrado(5000, 2000), quadrado(20000, 1000)], crs="EPSG:31982")
+    caminho = tmp_path / "SC_bairros_CD2022.gpkg"
+    utm.to_crs("EPSG:4674").to_file(caminho, driver="GPKG")  # mesmo CRS do arquivo real do IBGE
+    monkeypatch.setattr(limites, "_gpkg_bairros_uf", lambda uf, pasta_dados=None: caminho)
+    return limites
+
+
+def test_bairros_do_municipio_area_ordem_e_nome_sem_acento(gpkg_falso):
+    tabela = gpkg_falso.bairros_do_municipio("SC", "florianopolis")
+    assert tabela["NM_BAIRRO"].tolist() == ["Ingleses Norte", "Centro"]   # maior primeiro
+    assert tabela["area_ha"].tolist() == pytest.approx([400.0, 100.0], rel=1e-3)
+
+
+def test_bairros_de_municipio_sem_malha_da_erro_claro(gpkg_falso):
+    with pytest.raises(ValueError, match="não tem bairros na malha do IBGE"):
+        gpkg_falso.bairros_do_municipio("SC", "Palhoça")
+
+
+def test_bairro_inexistente_lista_os_disponiveis(gpkg_falso):
+    with pytest.raises(ValueError, match="Centro"):
+        gpkg_falso.area_ha_ibge("SC", "Florianópolis", "Bairro Que Não Existe")

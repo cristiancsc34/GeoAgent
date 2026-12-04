@@ -22,6 +22,20 @@ popular de uma praia conhecida de Florianópolis é, na verdade, uma **planície
 NÃO a praia. A parte urbanizada fica em **dois outros bairros oficiais**, de nomes parecidos.
 Sempre conferir o centroide/imagem do polígono antes de confiar que o nome bate com a área pedida.
 
+## Duas armadilhas de cobertura (medido em 2026-12-04)
+[x] validado — malhas oficiais do IBGE 2022, Florianópolis
+
+- **Bairros não cobrem o município inteiro.** O IBGE só desenha bairro onde a prefeitura definiu
+  bairro oficial. Em Florianópolis, os 91 bairros (espalhados pelos 12 distritos) somam
+  **17.672 ha, só 26,2%** do município. Somar bairros para obter "a área da cidade" erra feio.
+- **A área do município no IBGE inclui água.** A malha municipal 2022 de Florianópolis mede
+  **67.531 ha** pela nossa conta (o IBGE declara 674,844 km², diferença de 0,07%), mas pontos no
+  meio das baías Norte e Sul caem **dentro** do polígono. Para análise de terra (vegetação,
+  área construída), recorte a água antes, ou as porcentagens ficam diluídas.
+
+`limites.bairros_do_municipio(uf, municipio)` devolve todos os bairros com a área de cada um, e
+`examples/bairros_ibge.py` imprime a tabela e gera o mapa, sem precisar de chave nenhuma.
+
 ## Como pegar o limite oficial (IBGE, automatizado)
 1. GeoPackage de bairros por UF, Censo 2022:
    `https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/
@@ -31,7 +45,8 @@ Sempre conferir o centroide/imagem do polígono antes de confiar que o nome bate
 3. Para ÁREA em hectares, reprojetar para uma projeção métrica adequada à longitude (no toolkit,
    `crs_metrico()` escolhe a zona UTM SIRGAS 2000 certa; ex.: SC = EPSG:31982). `.area/10000`.
 4. Já embrulhado em `agente_satelite/limites.py`: `bairro_ibge(uf, mun, bairro)`,
-   `bairros_ibge(uf, mun, [lista])` (une vários), `area_ha_ibge(...)`.
+   `bairros_ibge(uf, mun, [lista])` (une vários), `area_ha_ibge(...)`,
+   `bairros_do_municipio(uf, mun)` (todos, com área).
 
 ## Mundo inteiro
 Limite *legal* é sempre por país (cada um tem seu cadastro). A função global usa a melhor fonte

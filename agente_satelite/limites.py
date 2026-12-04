@@ -110,6 +110,32 @@ def area_ha_bairros(uf: str, municipio: str, bairros: list, pasta_dados=None) ->
     return sum(area_ha_ibge(uf, municipio, b, pasta_dados) for b in bairros)
 
 
+def bairros_do_municipio(uf: str, municipio: str, pasta_dados=None) -> gpd.GeoDataFrame:
+    """Todos os bairros oficiais (IBGE Censo 2022) de um município, com a área
+    de cada um em hectares, do maior para o menor. Não precisa de Earth Engine.
+
+    Colunas: NM_BAIRRO, NM_DIST (distrito), area_ha, geometry (CRS original
+    do IBGE, SIRGAS 2000 geográfico).
+
+    ATENÇÃO: a malha de bairros do IBGE só cobre o território que a prefeitura
+    definiu como bairro. O resto (por exemplo áreas rurais ou de preservação)
+    fica de fora, então a soma dos bairros pode ser bem menor que a área do
+    município. Medido em 2026-12-04: os 91 bairros de Florianópolis somam
+    17.672 ha, só 26% dos 67.531 ha do município (malha municipal IBGE 2022;
+    o IBGE declara 674,844 km², diferença de 0,07%).
+    """
+    gdf = gpd.read_file(_gpkg_bairros_uf(uf, pasta_dados))
+    sel = gdf[gdf["NM_MUN"].apply(_norm) == _norm(municipio)]
+    if len(sel) == 0:
+        # QUEBRA: o IBGE só publica bairros de municípios com bairros oficiais definidos.
+        exemplos = sorted(gdf["NM_MUN"].unique())[:10]
+        raise ValueError(f"Município '{municipio}' não tem bairros na malha do IBGE para {uf}. "
+                         f"{gdf['NM_MUN'].nunique()} municípios disponíveis, por exemplo: {exemplos}")
+    sel = sel[["NM_BAIRRO", "NM_DIST", "geometry"]].copy()
+    sel["area_ha"] = sel.to_crs(crs_metrico(sel)).geometry.area / 10000
+    return sel.sort_values("area_ha", ascending=False).reset_index(drop=True)
+
+
 def limite_osm(consulta: str, cache_slug: str | None = None, pasta_dados=None) -> ee.Geometry:
     """Polígono administrativo via OSM/Nominatim (mundial, NÃO oficial).
     Respeita a política de uso do Nominatim: User-Agent próprio, cache local e

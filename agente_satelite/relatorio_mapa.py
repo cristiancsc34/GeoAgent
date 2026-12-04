@@ -35,7 +35,9 @@ def criar_mapa(centro: list, zoom: int = 12) -> folium.Map:
     folium.TileLayer(
         tiles="https://server.arcgisonline.com/ArcGIS/rest/services/"
               "World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        attr="Esri World Imagery",
+        # Crédito que a Esri pede para o World Imagery (também em capturas de tela).
+        attr="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, "
+             "and the GIS User Community",
         name="Satélite (Esri)",
     ).add_to(m)
     return m
