@@ -25,10 +25,13 @@ classifiers = [
     "Topic :: Scientific/Engineering :: GIS",
     "Natural Language :: Portuguese (Brazilian)",
 ]
-# Only what the code imports: ee, geopandas, shapely, folium.
+# Only what the code imports directly.
 dependencies = [
     "earthengine-api>=1.0",
     "geopandas>=1.0",
+    "pandas>=2.0",
+    "pyogrio>=0.7",
+    "pyproj>=3.3",
     "shapely>=2.0",
     "folium>=0.15",
 ]

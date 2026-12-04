@@ -101,7 +101,8 @@ def aoi_municipio(nome_gaul: str, estado: str | None = None,
     bbox_fallback: [oeste, sul, leste, norte] usado se o nome não bater.
 
     GAUL é um limite internacional aproximado. Para documento formal no Brasil,
-    use o limite oficial do IBGE (módulo `limites`).
+    use o limite oficial do IBGE: os bairros já estão no módulo `limites`; a
+    malha municipal do IBGE ainda não tem função própria (issue #3).
     """
     # QUEBRA: datasets do Earth Engine são descontinuados; se aparecer aviso de
     # deprecation para FAO/GAUL/2015, troque pelo ID da versão mais nova do catálogo.

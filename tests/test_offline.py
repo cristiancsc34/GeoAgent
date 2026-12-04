@@ -121,3 +121,99 @@ def test_bairros_de_municipio_sem_malha_da_erro_claro(gpkg_falso):
 def test_bairro_inexistente_lista_os_disponiveis(gpkg_falso):
     with pytest.raises(ValueError, match="Centro"):
         gpkg_falso.area_ha_ibge("SC", "Florianópolis", "Bairro Que Não Existe")
+
+
+# --- Correções da auditoria de 2026-12-04 ---
+
+def test_crs_metrico_norte_do_equador_nao_cai_no_hemisferio_sul():
+    # Arquipélago de São Pedro e São Paulo (Brasil, 0,9° N, zona 26): não existe
+    # SIRGAS 2000 / UTM 26N, então vale WGS 84 / UTM 26N.
+    assert crs_metrico(_gdf(-29.36, 0.91, -29.34, 0.93)) == "EPSG:32626"
+    # Roraima (2,8° N, zona 20): SIRGAS 2000 / UTM 20N.
+    assert crs_metrico(_gdf(-60.71, 2.79, -60.69, 2.81)) == "EPSG:31974"
+    # Groenlândia (70° N, lon -40): nunca um código do hemisfério sul.
+    assert crs_metrico(_gdf(-40.01, 69.99, -39.99, 70.01)) == "EPSG:32624"
+
+
+def test_area_geodesica_corrige_o_fator_de_escala_da_utm():
+    # Quadrado de 1000 m x 1000 m medido NA GRADE UTM, no meridiano central da
+    # zona 22S (x = 500000), onde a UTM encolhe tudo pelo fator 0,9996. A área
+    # real no terreno é 100 / 0,9996² = 100,08 ha, não 100.
+    from agente_satelite.limites import area_ha_geodesica
+    utm = gpd.GeoDataFrame(geometry=[box(500000, 6940000, 501000, 6941000)], crs="EPSG:31982")
+    assert area_ha_geodesica(utm) == pytest.approx(100 / 0.9996**2, rel=1e-4)
+
+
+def test_area_geodesica_desconta_buraco_e_conta_sobreposicao_uma_vez():
+    from agente_satelite.limites import area_ha_geodesica
+    utm = lambda geoms: gpd.GeoDataFrame(geometry=geoms, crs="EPSG:31982")
+    cheio = area_ha_geodesica(utm([box(740000, 6940000, 742000, 6942000)]))           # ~400 ha
+    com_buraco = area_ha_geodesica(utm([box(740000, 6940000, 742000, 6942000).difference(
+        box(740500, 6940500, 741500, 6941500))]))                                     # ~300 ha
+    duplicado = area_ha_geodesica(utm([box(740000, 6940000, 742000, 6942000)] * 2))   # o mesmo polígono 2x
+    assert com_buraco == pytest.approx(cheio * 0.75, rel=1e-4)
+    assert duplicado == pytest.approx(cheio, rel=1e-9)
+
+
+_KML_DUAS_PASTAS = """<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<Folder><name>Gleba A</name><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>
+-48.50,-27.60,0 -48.49,-27.60,0 -48.49,-27.59,0 -48.50,-27.59,0 -48.50,-27.60,0
+</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Folder>
+<Folder><name>Gleba B</name><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>
+-48.40,-27.60,0 -48.39,-27.60,0 -48.39,-27.59,0 -48.40,-27.59,0 -48.40,-27.60,0
+</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Folder>
+</Document></kml>"""
+
+
+def test_kml_com_duas_pastas_soma_as_duas(tmp_path):
+    # Google Earth grava cada pasta como uma camada. Antes, só a primeira era lida.
+    arquivo = tmp_path / "duas_glebas.kml"
+    arquivo.write_text(_KML_DUAS_PASTAS, encoding="utf-8")
+    assert area_ha_arquivo(arquivo) == pytest.approx(2 * 109.4, rel=0.01)
+
+
+def test_kmz_com_duas_pastas_soma_as_duas(tmp_path):
+    import zipfile
+    arquivo = tmp_path / "duas_glebas.kmz"
+    with zipfile.ZipFile(arquivo, "w") as z:
+        z.writestr("doc.kml", _KML_DUAS_PASTAS)
+    assert area_ha_arquivo(arquivo) == pytest.approx(2 * 109.4, rel=0.01)
+
+
+def test_uf_em_minusculas_usa_o_arquivo_em_maiusculas(tmp_path):
+    from agente_satelite import limites
+    (tmp_path / "ibge").mkdir()
+    existente = tmp_path / "ibge" / "SC_bairros_CD2022.gpkg"
+    existente.write_bytes(b"")   # já baixado: a função não vai à internet
+    assert limites._gpkg_bairros_uf("sc", tmp_path) == existente
+    with pytest.raises(ValueError, match="UF inválida"):
+        limites._gpkg_bairros_uf("Santa Catarina", tmp_path)
+
+
+def test_cache_osm_separa_bairros_de_mesmo_nome_em_cidades_diferentes(tmp_path, monkeypatch):
+    from agente_satelite import limites
+    vistos = []
+    monkeypatch.setattr(limites.ee, "Geometry", lambda gj: gj)
+    class _Resp:
+        """Resposta falsa do Nominatim (sem internet)."""
+        def __init__(self, corpo):
+            self.corpo = corpo
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, *a):
+            return self.corpo
+
+    for cidade, x in [("Florianópolis", 0), ("São Paulo", 10)]:
+        quadrado = {"type": "Polygon", "coordinates": [[[x, 0], [x + 1, 0], [x + 1, 1], [x, 0]]]}
+        corpo = json.dumps([{"class": "boundary", "geojson": quadrado}]).encode()
+        monkeypatch.setattr(limites.urllib.request, "urlopen", lambda *a, _c=corpo, **k: _Resp(_c))
+        monkeypatch.setattr(limites.time, "sleep", lambda s: None)
+        vistos.append(limites.limite_osm(f"Centro, {cidade}", pasta_dados=tmp_path))
+    assert vistos[0] != vistos[1]
+    assert len(list((tmp_path / "osm").glob("*.geojson"))) == 2

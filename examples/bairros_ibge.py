@@ -29,7 +29,7 @@ def br(numero: float) -> str:
 
 
 def main() -> None:
-    uf = sys.argv[1] if len(sys.argv) > 1 else "SC"
+    uf = (sys.argv[1] if len(sys.argv) > 1 else "SC").upper()
     municipio = sys.argv[2] if len(sys.argv) > 2 else "Florianópolis"
 
     try:
