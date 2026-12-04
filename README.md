@@ -12,6 +12,10 @@ An AI agent for satellite analysis, built for Portuguese speakers. *Agente Saté
   - `pesquisa-profunda` — deep research with **adversarial verification**: every finding is handed to a second agent whose job is to knock it down, then measured in Earth Engine when possible, then archived as a note.
   - `validar-entrega` — a checklist that runs before any number leaves for a report: independent cross-check, declared error margin, and the classic traps (clouds, seasonality, viewing angle, wrong boundary, deprecated dataset).
 
+## Why it is only public now
+
+Agente Satélite started in July 2026 and was used on real remote-sensing work before being opened. It stayed private on purpose: before inviting others, I wanted the helpers tested, the numbers checked on real areas and every note marked with what was and wasn't tested, so newcomers wouldn't run into errors. From here on, it grows with the people who use it.
+
 ## Who it is for
 
 GIS analysts, students and researchers who want to do real geospatial analysis with AI agents, with a focus on **Brazil** and on **Portuguese speakers**. Also anyone studying AI agents who wants a real example of Claude Code skills with built-in verification. Code identifiers, notes and skills are in Portuguese; this README and the issue templates are in English so anyone can contribute.

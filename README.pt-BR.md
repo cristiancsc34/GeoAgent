@@ -12,6 +12,10 @@ Um agente de IA para análise de satélite em português. Você pede com suas pa
   - `pesquisa-profunda` — pesquisa a fundo com **verificação adversarial**: cada achado vai para um segundo agente cuja tarefa é derrubá-lo; depois, quando dá, mede-se no Earth Engine; por fim, o resultado vira nota.
   - `validar-entrega` — checklist que roda antes de qualquer número sair para um relatório: cruzamento com fonte independente, margem de erro declarada e as armadilhas clássicas (nuvem, sazonalidade, ângulo de visada, limite errado, dataset descontinuado).
 
+## Por que só agora
+
+O Agente Satélite nasceu em julho de 2026 e foi usado em trabalho real de sensoriamento remoto antes de ser aberto. Ficou privado de propósito: antes de chamar outras pessoas, eu quis os helpers testados, os números conferidos em área real e cada nota marcada com o que foi testado e o que não foi, para quem chegar não esbarrar em erro. A partir de agora, a ideia é crescer junto com quem usa.
+
 ## Para quem é
 
 Analistas de GIS, estudantes e pesquisadores que querem fazer análise geoespacial de verdade com agentes de IA, com foco no **Brasil** e em quem fala **português**. Também serve a quem estuda agentes de IA e quer um exemplo real de skills do Claude Code com verificação embutida.
