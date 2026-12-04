@@ -5,8 +5,8 @@ import geopandas as gpd
 import pytest
 from shapely.geometry import box
 
-from geo_claude_toolkit import gee_helpers
-from geo_claude_toolkit.limites import area_ha_arquivo, crs_metrico
+from agente_satelite import gee_helpers
+from agente_satelite.limites import area_ha_arquivo, crs_metrico
 
 
 def _gdf(oeste, sul, leste, norte):

@@ -23,7 +23,7 @@ import sys
 
 import ee
 
-from geo_claude_toolkit.gee_helpers import aoi_municipio, conectar, somar_area_ha
+from agente_satelite.gee_helpers import aoi_municipio, conectar, somar_area_ha
 
 
 def main() -> None:

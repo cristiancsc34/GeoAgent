@@ -6,8 +6,8 @@ Instalação do pacote: na raiz do repositório, `pip install -e .`
 
 Uso típico:
 
-    from geo_claude_toolkit.gee_helpers import conectar
-    from geo_claude_toolkit.relatorio_mapa import (
+    from agente_satelite.gee_helpers import conectar
+    from agente_satelite.relatorio_mapa import (
         criar_mapa, camada_ee, pontos, salvar_html, salvar_png)
 
     conectar()

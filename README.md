@@ -1,10 +1,12 @@
-# geo-claude-toolkit
+# Agente Satélite
+
+**Measures. Double-checks. Explains.**
 
 *[Leia em português](README.pt-BR.md)*
 
-A toolkit for doing remote-sensing work with **Claude Code** and **Google Earth Engine**:
+An AI agent for satellite analysis, built for Portuguese speakers. *Agente Satélite* is Portuguese for "satellite agent". You ask in plain words; the agent (Claude Code) **measures** in Google Earth Engine with the right official boundary, **double-checks** the number before handing it over, and **explains** it from notes that say what was actually tested. Under the hood there are three parts:
 
-- **Python helpers** (`geo_claude_toolkit/`) for headless Earth Engine access through a service account, area calculations that pick the right metric projection, official Brazilian boundaries (IBGE 2022 census neighborhoods), client-supplied polygons (KML/KMZ/shapefile/GeoJSON/GPKG), and interactive HTML / static PNG map reports.
+- **Python helpers** (`agente_satelite/`) for headless Earth Engine access through a service account, area calculations that pick the right metric projection, official Brazilian boundaries (IBGE 2022 census neighborhoods), client-supplied polygons (KML/KMZ/shapefile/GeoJSON/GPKG), and interactive HTML / static PNG map reports.
 - **A Portuguese-language knowledge base** (`knowledge/`) of hand-written procedure notes on change detection, canopy height, cloud masking, accuracy assessment, InSAR, Brazilian reference datasets (MapBiomas, PRODES, DETER), DuckDB spatial SQL and more. Each note says what was actually tested and what was not.
 - **Claude Code skills** (`.claude/skills/`):
   - `pesquisa-profunda` — deep research with **adversarial verification**: every finding is handed to a second agent whose job is to knock it down, then measured in Earth Engine when possible, then archived as a note.
@@ -29,11 +31,11 @@ GIS analysts, students and researchers who want to do real geospatial analysis w
 - **Your test improves it.** Bugs become issues; `good first issue` tickets are scoped for first-time open-source contributors.
 
 ```bash
-git clone https://github.com/cristiancsc34/geo-claude-toolkit.git
-cd geo-claude-toolkit
+git clone https://github.com/cristiancsc34/agente-satelite.git
+cd agente-satelite
 pip install -e ".[dev]"
 pytest                                   # offline, no credentials
-python -c "from geo_claude_toolkit.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
+python -c "from agente_satelite.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
 claude                                   # opens Claude Code with the skills loaded
 ```
 
@@ -46,8 +48,8 @@ Lower barrier to AI-assisted remote sensing in Portuguese, classic mistakes turn
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/cristiancsc34/geo-claude-toolkit.git
-cd geo-claude-toolkit
+git clone https://github.com/cristiancsc34/agente-satelite.git
+cd agente-satelite
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e .                 # add ".[dev]" for pytest + ruff, ".[duckdb]" for DuckDB
@@ -91,7 +93,7 @@ If no key is found, `conectar()` stops with a message that says where to put it.
 
 ```python
 import ee
-from geo_claude_toolkit.gee_helpers import conectar, aoi_municipio, somar_area_ha
+from agente_satelite.gee_helpers import conectar, aoi_municipio, somar_area_ha
 
 conectar()  # finds .secrets/ee-key.json (or EE_KEY_PATH)
 aoi = aoi_municipio("Florianopolis", estado="Santa Catarina")   # FAO GAUL level 2
@@ -105,7 +107,7 @@ The same thing as a script: `python examples/area_municipio.py`.
 Official neighborhood boundaries (IBGE 2022 census) do not need Earth Engine for the area itself:
 
 ```python
-from geo_claude_toolkit.limites import area_ha_ibge, bairro_ibge
+from agente_satelite.limites import area_ha_ibge, bairro_ibge
 
 area_ha_ibge("SC", "Florianópolis", "Centro")      # hectares, measured in the right SIRGAS 2000 UTM zone
 geom = bairro_ibge("SC", "Florianópolis", "Centro")  # ee.Geometry, ready to clip an analysis
@@ -124,7 +126,7 @@ The research skill relies on Claude Code's sub-agents for the parallel angles an
 ## Repository layout
 
 ```
-geo_claude_toolkit/   Python package (gee_helpers, limites, relatorio_mapa)
+agente_satelite/   Python package (gee_helpers, limites, relatorio_mapa)
 knowledge/
   README.md           index of the notes and the reference books
   como-obter-acesso-apis.md   where to sign up for each API (Earth Engine and others)

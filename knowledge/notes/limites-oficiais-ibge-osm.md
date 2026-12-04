@@ -30,7 +30,7 @@ Sempre conferir o centroide/imagem do polígono antes de confiar que o nome bate
    `geometry`. CRS de origem = EPSG:4674 (SIRGAS 2000 geográfico).
 3. Para ÁREA em hectares, reprojetar para uma projeção métrica adequada à longitude (no toolkit,
    `crs_metrico()` escolhe a zona UTM SIRGAS 2000 certa; ex.: SC = EPSG:31982). `.area/10000`.
-4. Já embrulhado em `geo_claude_toolkit/limites.py`: `bairro_ibge(uf, mun, bairro)`,
+4. Já embrulhado em `agente_satelite/limites.py`: `bairro_ibge(uf, mun, bairro)`,
    `bairros_ibge(uf, mun, [lista])` (une vários), `area_ha_ibge(...)`.
 
 ## Mundo inteiro

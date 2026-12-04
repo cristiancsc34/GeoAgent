@@ -16,7 +16,7 @@ Ou seja: basta salvar a chave em .secrets/ee-key.json e chamar conectar().
 
 Uso:
 
-    from geo_claude_toolkit.gee_helpers import conectar, aoi_municipio, somar_area_ha
+    from agente_satelite.gee_helpers import conectar, aoi_municipio, somar_area_ha
 
     conectar()
     aoi = aoi_municipio("Florianopolis", estado="Santa Catarina")

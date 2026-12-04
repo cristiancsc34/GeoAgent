@@ -3,15 +3,15 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "geo-claude-toolkit"
+name = "agente-satelite"
 version = "0.1.0"
-description = "Claude Code + Google Earth Engine toolkit for remote sensing: Python helpers, a Portuguese-language knowledge base and Claude Code skills."
+description = "Agente Satélite: an AI agent for satellite analysis in Portuguese (Claude Code + Google Earth Engine). Measures, double-checks, explains."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Cristian Crispim" }]
 requires-python = ">=3.10"
-keywords = ["remote-sensing", "earth-engine", "gis", "claude-code", "brazil", "ibge"]
+keywords = ["remote-sensing", "earth-engine", "gis", "claude-code", "brazil", "ibge", "satellite", "ai-agent"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
@@ -32,11 +32,11 @@ duckdb = ["duckdb>=1.0"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.urls]
-Homepage = "https://github.com/cristiancsc34/geo-claude-toolkit"
-Issues = "https://github.com/cristiancsc34/geo-claude-toolkit/issues"
+Homepage = "https://github.com/cristiancsc34/agente-satelite"
+Issues = "https://github.com/cristiancsc34/agente-satelite/issues"
 
 [tool.setuptools]
-packages = ["geo_claude_toolkit"]
+packages = ["agente_satelite"]
 
 [tool.ruff]
 line-length = 110

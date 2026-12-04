@@ -44,7 +44,7 @@ Nunca coloque chave, token ou senha em nota, script, issue ou commit.
 
 ## Não precisa de cadastro
 
-- **IBGE** (malhas e bairros do Censo 2022): download público, é o que `geo_claude_toolkit.limites` usa.
+- **IBGE** (malhas e bairros do Censo 2022): download público, é o que `agente_satelite.limites` usa.
 - **OpenStreetMap / Nominatim**: público. Respeite o limite de 1 requisição por segundo.
 - **Overture Maps**: bucket público em S3/Azure, sem chave.
 - **STAC públicos** (ex.: Earth Search da Element84 na AWS): leitura sem chave.

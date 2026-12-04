@@ -22,7 +22,7 @@ A clear description of the problem. (Português também serve.)
 **Environment**
 - OS (Windows / macOS / Linux + version):
 - Python version (`python --version`):
-- Package version (`pip show geo-claude-toolkit`):
+- Package version (`pip show agente-satelite`):
 - earthengine-api version (`pip show earthengine-api`):
 
 **Area and dates (if it involves Earth Engine)**

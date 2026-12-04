@@ -18,7 +18,7 @@ quase dez vezes.
 
 ### 1. O limite da área está certo?
 
-Usar `geo_claude_toolkit.limites` com dado oficial do IBGE, nunca contorno
+Usar `agente_satelite.limites` com dado oficial do IBGE, nunca contorno
 aproximado.
 
 Num teste em Florianópolis, o polígono do OpenStreetMap de um bairro tinha 67% a

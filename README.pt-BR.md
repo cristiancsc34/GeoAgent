@@ -1,10 +1,12 @@
-# geo-claude-toolkit
+# Agente Satélite
+
+**Mede. Confere. Explica.**
 
 *[Read in English](README.md)*
 
-Um kit para fazer sensoriamento remoto com o **Claude Code** e o **Google Earth Engine**:
+Um agente de IA para análise de satélite em português. Você pede com suas palavras; o agente (Claude Code) **mede** no Google Earth Engine com o limite oficial certo, **confere** o número antes de entregar e **explica** com base em notas que dizem o que foi testado. Por dentro, são três peças:
 
-- **Helpers em Python** (`geo_claude_toolkit/`) para acessar o Earth Engine sem navegador (via conta de serviço), calcular área na projeção métrica certa, usar limites oficiais do Brasil (bairros do Censo 2022 do IBGE), ler polígonos enviados por terceiros (KML/KMZ/shapefile/GeoJSON/GPKG) e gerar mapas HTML interativos e PNG estáticos.
+- **Helpers em Python** (`agente_satelite/`) para acessar o Earth Engine sem navegador (via conta de serviço), calcular área na projeção métrica certa, usar limites oficiais do Brasil (bairros do Censo 2022 do IBGE), ler polígonos enviados por terceiros (KML/KMZ/shapefile/GeoJSON/GPKG) e gerar mapas HTML interativos e PNG estáticos.
 - **Uma base de conhecimento em português** (`knowledge/`) com notas de procedimento escritas à mão: detecção de mudança, altura de dossel, máscara de nuvem, avaliação de acurácia, InSAR, datasets brasileiros de referência (MapBiomas, PRODES, DETER), SQL espacial com DuckDB e mais. Cada nota diz o que foi testado de verdade e o que não foi.
 - **Skills do Claude Code** (`.claude/skills/`):
   - `pesquisa-profunda` — pesquisa a fundo com **verificação adversarial**: cada achado vai para um segundo agente cuja tarefa é derrubá-lo; depois, quando dá, mede-se no Earth Engine; por fim, o resultado vira nota.
@@ -31,11 +33,11 @@ Analistas de GIS, estudantes e pesquisadores que querem fazer análise geoespaci
 Roteiro de teste rápido:
 
 ```bash
-git clone https://github.com/cristiancsc34/geo-claude-toolkit.git
-cd geo-claude-toolkit
+git clone https://github.com/cristiancsc34/agente-satelite.git
+cd agente-satelite
 pip install -e ".[dev]"
 pytest                                   # testes offline, sem credencial
-python -c "from geo_claude_toolkit.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
+python -c "from agente_satelite.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
 claude                                   # abre o Claude Code com as skills carregadas
 ```
 
@@ -52,8 +54,8 @@ claude                                   # abre o Claude Code com as skills carr
 Precisa de Python 3.10 ou mais novo.
 
 ```bash
-git clone https://github.com/cristiancsc34/geo-claude-toolkit.git
-cd geo-claude-toolkit
+git clone https://github.com/cristiancsc34/agente-satelite.git
+cd agente-satelite
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e .                 # ".[dev]" traz pytest + ruff; ".[duckdb]" traz o DuckDB
@@ -98,7 +100,7 @@ Se não achar a chave, `conectar()` para com uma mensagem dizendo onde colocá-l
 
 ```python
 import ee
-from geo_claude_toolkit.gee_helpers import conectar, aoi_municipio, somar_area_ha
+from agente_satelite.gee_helpers import conectar, aoi_municipio, somar_area_ha
 
 conectar()  # acha .secrets/ee-key.json (ou EE_KEY_PATH)
 aoi = aoi_municipio("Florianopolis", estado="Santa Catarina")   # FAO GAUL nível 2
@@ -112,7 +114,7 @@ O mesmo, como script: `python examples/area_municipio.py`.
 Limite oficial de bairro (IBGE, Censo 2022), sem precisar do Earth Engine para a área:
 
 ```python
-from geo_claude_toolkit.limites import area_ha_ibge, bairro_ibge
+from agente_satelite.limites import area_ha_ibge, bairro_ibge
 
 area_ha_ibge("SC", "Florianópolis", "Centro")      # hectares, na zona UTM SIRGAS 2000 certa
 geom = bairro_ibge("SC", "Florianópolis", "Centro")  # ee.Geometry, pronto para recortar a análise
@@ -131,7 +133,7 @@ A skill de pesquisa usa os sub-agentes do Claude Code para os ângulos em parale
 ## Estrutura
 
 ```
-geo_claude_toolkit/   pacote Python (gee_helpers, limites, relatorio_mapa)
+agente_satelite/   pacote Python (gee_helpers, limites, relatorio_mapa)
 knowledge/
   README.md           índice das notas e dos livros de referência
   como-obter-acesso-apis.md   onde cadastrar cada API (Earth Engine e outras)

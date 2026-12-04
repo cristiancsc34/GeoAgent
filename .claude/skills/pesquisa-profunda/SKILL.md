@@ -72,7 +72,7 @@ Sempre que der para medir com o que já está montado, **meça**. O Earth Engine
 headless deste toolkit:
 
 ```python
-from geo_claude_toolkit.gee_helpers import conectar
+from agente_satelite.gee_helpers import conectar
 conectar()  # acha .secrets/ee-key.json (ou EE_KEY_PATH) e o projeto de dentro da chave
 ```
 
