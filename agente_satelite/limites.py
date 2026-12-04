@@ -36,7 +36,7 @@ import geopandas as gpd
 import shapely
 
 # Nominatim (OSM) exige um User-Agent que identifique a aplicação.
-_UA = {"User-Agent": "agente-satelite (https://github.com/cristiancsc34/agente-satelite)"}
+_UA = {"User-Agent": "agente-satelite (https://github.com/cristiancsc34/GeoAgent)"}
 
 
 def _pasta(pasta_dados, sub: str) -> pathlib.Path:

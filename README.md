@@ -35,8 +35,8 @@ GIS analysts, students and researchers who want to do real geospatial analysis w
 - **Your test improves it.** Bugs become issues; `good first issue` tickets are scoped for first-time open-source contributors.
 
 ```bash
-git clone https://github.com/cristiancsc34/agente-satelite.git
-cd agente-satelite
+git clone https://github.com/cristiancsc34/GeoAgent.git
+cd GeoAgent
 pip install -e ".[dev]"
 pytest                                   # offline, no credentials
 python -c "from agente_satelite.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
@@ -52,8 +52,8 @@ Lower barrier to AI-assisted remote sensing in Portuguese, classic mistakes turn
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/cristiancsc34/agente-satelite.git
-cd agente-satelite
+git clone https://github.com/cristiancsc34/GeoAgent.git
+cd GeoAgent
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e .                 # add ".[dev]" for pytest + ruff, ".[duckdb]" for DuckDB

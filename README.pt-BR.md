@@ -37,8 +37,8 @@ Analistas de GIS, estudantes e pesquisadores que querem fazer análise geoespaci
 Roteiro de teste rápido:
 
 ```bash
-git clone https://github.com/cristiancsc34/agente-satelite.git
-cd agente-satelite
+git clone https://github.com/cristiancsc34/GeoAgent.git
+cd GeoAgent
 pip install -e ".[dev]"
 pytest                                   # testes offline, sem credencial
 python -c "from agente_satelite.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
@@ -58,8 +58,8 @@ claude                                   # abre o Claude Code com as skills carr
 Precisa de Python 3.10 ou mais novo.
 
 ```bash
-git clone https://github.com/cristiancsc34/agente-satelite.git
-cd agente-satelite
+git clone https://github.com/cristiancsc34/GeoAgent.git
+cd GeoAgent
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e .                 # ".[dev]" traz pytest + ruff; ".[duckdb]" traz o DuckDB
