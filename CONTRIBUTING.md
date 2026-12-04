@@ -31,7 +31,7 @@ Thanks for helping. Portuguese or English are both fine for issues and pull requ
 ## Code
 
 - Python 3.10+. Mark likely failure points with a `# QUEBRA:` comment (it means "this is where it usually breaks").
-- No credentials, personal paths or project IDs in code. Configuration comes from environment variables (`EE_KEY_PATH`, `EE_PROJECT`, `GEO_DATA_DIR`).
+- No credentials, personal paths or project IDs in code. Configuration comes from `.secrets/` (git-ignored) or environment variables (`EE_KEY_PATH`, `EE_PROJECT`, `GEO_DATA_DIR`). Before committing, check with `git status` that nothing inside `.secrets/` except its README shows up.
 - Tests in `tests/` must run offline and without Earth Engine credentials.
 
 ## Code of Conduct

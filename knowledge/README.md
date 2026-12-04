@@ -65,6 +65,7 @@ Legenda de status: **validado** = rodado de verdade, com data e resultado na not
 
 ## Outros materiais
 
+- [Como obter acesso a cada API](como-obter-acesso-apis.md) — links de cadastro do Earth Engine e das demais APIs, e onde guardar a chave.
 - [Catálogo de ferramentas e APIs](catalogo-ferramentas-apis.md) — o que cada ferramenta faz e se dá para automatizar.
 - [Mapa de conceito: Earth Engine JavaScript ↔ Python](concept-maps/gee-js-vs-fontes-python.md)
 - Índices dos livros: [GIS Programming](indexes/gispro-index.md) · [DuckDB](indexes/duckdb-index.md) · [GeoAI](indexes/geoai-index.md)

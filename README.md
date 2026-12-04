@@ -12,7 +12,34 @@ A toolkit for doing remote-sensing work with **Claude Code** and **Google Earth 
 
 ## Who it is for
 
-GIS analysts, students and researchers who want to do real geospatial analysis with AI agents, with a focus on **Brazil** and on **Portuguese speakers**. Code identifiers, notes and skills are in Portuguese; this README and the issue templates are in English so anyone can contribute.
+GIS analysts, students and researchers who want to do real geospatial analysis with AI agents, with a focus on **Brazil** and on **Portuguese speakers**. Also anyone studying AI agents who wants a real example of Claude Code skills with built-in verification. Code identifiers, notes and skills are in Portuguese; this README and the issue templates are in English so anyone can contribute.
+
+## Why use it
+
+- **Earth Engine from Python, no browser.** Run, schedule and hand scripts to Claude Code instead of pasting code into the Code Editor.
+- **Areas measured correctly.** The right metric projection is picked automatically (SIRGAS 2000 UTM in Brazil). Area computed in degrees, or in the wrong UTM zone, is silently wrong.
+- **Official boundaries.** IBGE 2022 census neighborhoods. A lesson documented here: looking up neighborhood boundaries in OpenStreetMap by name got the area of two Florianópolis neighborhoods wrong by 67% and 124%.
+- **An agent that tries to disprove itself.** `pesquisa-profunda` hands every finding to a second agent whose job is to knock it down; `validar-entrega` stops a number before it reaches a report.
+- **Sourced and honest.** Every note cites book and page, and says whether the procedure was actually run.
+
+## Why try it
+
+- **About 10 minutes, free.** Tests need no credentials; the IBGE neighborhood example needs no Earth Engine account.
+- **See the pattern working.** Adversarial-verification skills are a way of using AI agents that applies well beyond GIS.
+- **Your test improves it.** Bugs become issues; `good first issue` tickets are scoped for first-time open-source contributors.
+
+```bash
+git clone https://github.com/cristiancsc34/geo-claude-toolkit.git
+cd geo-claude-toolkit
+pip install -e ".[dev]"
+pytest                                   # offline, no credentials
+python -c "from geo_claude_toolkit.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
+claude                                   # opens Claude Code with the skills loaded
+```
+
+## What you get
+
+Lower barrier to AI-assisted remote sensing in Portuguese, classic mistakes turned into code and checklists, numbers that come from versioned scripts instead of clicks, and an MIT license you can use in a thesis, research, work or freelance projects.
 
 ## Installation
 
@@ -33,12 +60,16 @@ Earth Engine access uses a **service account** (no browser login). You need:
 1. A Google Cloud project with the Earth Engine API enabled and registered for Earth Engine use.
 2. A service account in that project with a JSON key, and that service account allowed to use Earth Engine.
 
-Then set two environment variables:
+Step-by-step sign-up links for this and other APIs: [knowledge/como-obter-acesso-apis.md](knowledge/como-obter-acesso-apis.md) (Portuguese). No key ships with this repository.
+
+**Simplest:** save the key as `.secrets/ee-key.json` at the repository root. The folder exists and everything in it except its README is git-ignored. `conectar()` finds the file and reads the project ID from inside the key.
+
+**Alternative**, to keep the key outside the repository: environment variables, which take precedence.
 
 | Variable | Meaning |
 |---|---|
-| `EE_KEY_PATH` | Path to the service-account JSON key. Keep it **outside** the repository and never commit it. |
-| `EE_PROJECT` | Your Google Cloud project ID. |
+| `EE_KEY_PATH` | Path to the service-account JSON key. |
+| `EE_PROJECT` | Google Cloud project ID. Optional: defaults to the key's `project_id`. |
 
 ```bash
 # Linux / macOS
@@ -54,7 +85,7 @@ $env:EE_PROJECT  = "my-gcp-project"
 
 Optional: `GEO_DATA_DIR` sets where downloaded boundary files are cached (default `./data`).
 
-If a variable is missing, `conectar()` stops with a message that names it.
+If no key is found, `conectar()` stops with a message that says where to put it.
 
 ## Minimal example: area of a municipality
 
@@ -62,7 +93,7 @@ If a variable is missing, `conectar()` stops with a message that names it.
 import ee
 from geo_claude_toolkit.gee_helpers import conectar, aoi_municipio, somar_area_ha
 
-conectar()  # reads EE_KEY_PATH and EE_PROJECT
+conectar()  # finds .secrets/ee-key.json (or EE_KEY_PATH)
 aoi = aoi_municipio("Florianopolis", estado="Santa Catarina")   # FAO GAUL level 2
 
 print(aoi.area(maxError=1).divide(10000).getInfo(), "ha (polygon)")
@@ -96,10 +127,12 @@ The research skill relies on Claude Code's sub-agents for the parallel angles an
 geo_claude_toolkit/   Python package (gee_helpers, limites, relatorio_mapa)
 knowledge/
   README.md           index of the notes and the reference books
+  como-obter-acesso-apis.md   where to sign up for each API (Earth Engine and others)
   notes/              procedure notes (PT-BR)
   indexes/            topic → page maps for three reference books (the books are NOT included)
   concept-maps/       Earth Engine JavaScript ↔ Python equivalences
 .claude/skills/       Claude Code skills (PT-BR)
+.secrets/             where YOUR keys go (ships empty; git-ignored)
 examples/             runnable examples
 tests/                offline tests (no credentials needed)
 ```

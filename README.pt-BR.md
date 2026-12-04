@@ -12,7 +12,40 @@ Um kit para fazer sensoriamento remoto com o **Claude Code** e o **Google Earth 
 
 ## Para quem é
 
-Analistas de GIS, estudantes e pesquisadores que querem fazer análise geoespacial de verdade com agentes de IA, com foco no **Brasil** e em quem fala **português**.
+Analistas de GIS, estudantes e pesquisadores que querem fazer análise geoespacial de verdade com agentes de IA, com foco no **Brasil** e em quem fala **português**. Também serve a quem estuda agentes de IA e quer um exemplo real de skills do Claude Code com verificação embutida.
+
+## Por que usar
+
+- **Earth Engine em Python, sem abrir o navegador.** Em vez de colar código no Code Editor, você roda um script, agenda e deixa o Claude Code trabalhar com ele.
+- **Área medida do jeito certo.** O código escolhe sozinho a projeção métrica (SIRGAS 2000 UTM no Brasil). Área calculada em graus, ou na zona UTM errada, dá número errado sem avisar.
+- **Limite oficial, não aproximado.** Traz os bairros do Censo 2022 do IBGE. Lição documentada aqui: buscar o limite de bairro no OpenStreetMap pelo nome errou a área de dois bairros de Florianópolis em 67% e 124%.
+- **IA que tenta se desmentir antes de responder.** A skill `pesquisa-profunda` manda cada achado para um segundo agente cuja tarefa é derrubá-lo. A `validar-entrega` barra o número antes de ele ir para um relatório: fonte independente, margem de erro, nuvem, sazonalidade, limite errado, dataset descontinuado.
+- **Em português, com fonte e com status.** Cada nota cita o livro e a página, e diz se o procedimento foi rodado de verdade (`validado`) ou não (`não validado`).
+
+## Por que testar
+
+- **Leva uns 10 minutos e não custa nada.** Os testes rodam sem nenhuma credencial (`pytest`). O exemplo de bairros do IBGE roda sem Earth Engine, só com internet.
+- **Você vê o padrão funcionando.** Skills com verificação adversarial são uma forma de usar agente de IA que vale fora do GIS. Aqui elas estão aplicadas num problema real, com o código ao lado.
+- **Seu teste melhora o kit.** Erro encontrado vira issue; ideia vira melhoria. As issues marcadas `good first issue` são pensadas para quem quer fazer a primeira contribuição open source.
+
+Roteiro de teste rápido:
+
+```bash
+git clone https://github.com/cristiancsc34/geo-claude-toolkit.git
+cd geo-claude-toolkit
+pip install -e ".[dev]"
+pytest                                   # testes offline, sem credencial
+python -c "from geo_claude_toolkit.limites import area_ha_ibge; print(area_ha_ibge('SC', 'Florianópolis', 'Centro'))"
+claude                                   # abre o Claude Code com as skills carregadas
+```
+
+## O que você ganha
+
+- **Menos barreira:** sensoriamento remoto com IA explicado em português, do cadastro da API ao número final.
+- **Menos erro clássico:** as armadilhas mais comuns viraram checklist e código, não dependem de memória.
+- **Reprodutibilidade:** o número sai de um script versionado, não de cliques que ninguém consegue refazer.
+- **Liberdade de uso:** licença MIT. Pode usar em TCC, pesquisa, trabalho ou freelance; só mantenha o aviso de licença.
+- **Ponto de partida para contribuir:** código pequeno, testado e documentado, bom para aprender e propor melhorias.
 
 ## Instalação
 
@@ -35,12 +68,17 @@ O acesso ao Earth Engine usa uma **conta de serviço** (uma "conta de robô" do 
 1. Um projeto no Google Cloud com a API do Earth Engine ativada e registrado para uso do Earth Engine.
 2. Uma conta de serviço nesse projeto, com uma chave JSON, autorizada a usar o Earth Engine.
 
-Depois, defina duas variáveis de ambiente:
+O passo a passo, com os links de cadastro desta e das outras APIs, está em [knowledge/como-obter-acesso-apis.md](knowledge/como-obter-acesso-apis.md). Nenhuma chave vem neste repositório: cada pessoa usa a sua.
+
+**Jeito mais simples:** salve a chave como `.secrets/ee-key.json` na raiz do repositório. A pasta já existe e o git ignora tudo o que estiver nela, exceto o README. `conectar()` acha o arquivo sozinho e lê o ID do projeto de dentro da chave.
+
+**Alternativa**, para guardar a chave fora do repositório: use variáveis de ambiente, que têm prioridade sobre a pasta.
 
 | Variável | O que é |
 |---|---|
-| `EE_KEY_PATH` | Caminho do JSON da conta de serviço. Guarde **fora** do repositório e nunca faça commit dele. |
-| `EE_PROJECT` | ID do seu projeto no Google Cloud. |
+| `EE_KEY_PATH` | Caminho do JSON da conta de serviço. |
+| `EE_PROJECT` | ID do projeto no Google Cloud. Opcional: se faltar, vale o `project_id` de dentro da chave. |
+| `GEO_DATA_DIR` | Opcional. Onde os arquivos de limite baixados ficam guardados (padrão `./data`). |
 
 ```bash
 # Linux / macOS
@@ -54,9 +92,7 @@ $env:EE_KEY_PATH = "C:\chaves\ee-conta-servico.json"
 $env:EE_PROJECT  = "meu-projeto-gcp"
 ```
 
-Opcional: `GEO_DATA_DIR` define onde os arquivos de limite baixados ficam guardados (padrão `./data`).
-
-Se faltar alguma variável, `conectar()` para com uma mensagem dizendo qual.
+Se não achar a chave, `conectar()` para com uma mensagem dizendo onde colocá-la.
 
 ## Exemplo mínimo: área de um município
 
@@ -64,7 +100,7 @@ Se faltar alguma variável, `conectar()` para com uma mensagem dizendo qual.
 import ee
 from geo_claude_toolkit.gee_helpers import conectar, aoi_municipio, somar_area_ha
 
-conectar()  # lê EE_KEY_PATH e EE_PROJECT
+conectar()  # acha .secrets/ee-key.json (ou EE_KEY_PATH)
 aoi = aoi_municipio("Florianopolis", estado="Santa Catarina")   # FAO GAUL nível 2
 
 print(aoi.area(maxError=1).divide(10000).getInfo(), "ha (polígono)")
@@ -98,10 +134,12 @@ A skill de pesquisa usa os sub-agentes do Claude Code para os ângulos em parale
 geo_claude_toolkit/   pacote Python (gee_helpers, limites, relatorio_mapa)
 knowledge/
   README.md           índice das notas e dos livros de referência
+  como-obter-acesso-apis.md   onde cadastrar cada API (Earth Engine e outras)
   notes/              notas de procedimento
   indexes/            mapa tópico → página de três livros de referência (os livros NÃO estão aqui)
   concept-maps/       equivalências Earth Engine JavaScript ↔ Python
 .claude/skills/       skills do Claude Code
+.secrets/             onde guardar SUAS chaves (vem vazia; ignorada pelo git)
 examples/             exemplos prontos para rodar
 tests/                testes offline (não precisam de credencial)
 ```

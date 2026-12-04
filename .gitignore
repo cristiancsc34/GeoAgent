@@ -15,7 +15,10 @@ env/
 
 # --- Credentials: never commit these ---
 # Earth Engine service-account keys and any other credential JSON.
-.secrets/
+# The .secrets/ folder is kept (with its README) so the path exists, but
+# everything you put inside it is ignored.
+.secrets/*
+!.secrets/README.md
 *.json.key
 service-account*.json
 *-key.json

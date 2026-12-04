@@ -105,8 +105,9 @@ Esta categoria é a mais "nova"/menos estável — confirmei cada uma na web por
 
 ## Por onde começar
 
-1. **Earth Engine como API principal** — com a conta de serviço configurada (`EE_KEY_PATH` e
-   `EE_PROJECT`), `geo_claude_toolkit.gee_helpers.conectar()` já basta para rodar scripts sem navegador.
+1. **Earth Engine como API principal** — com a chave da conta de serviço em `.secrets/ee-key.json`
+   (ou em `EE_KEY_PATH`), `geo_claude_toolkit.gee_helpers.conectar()` já basta para rodar scripts sem
+   navegador. Onde cadastrar cada API: [como-obter-acesso-apis.md](como-obter-acesso-apis.md).
 2. **Se quiser o primeiro salto real de automação sem aprender deep learning**: GitHub Actions
    rodando um script Python com a API do Earth Engine (via conta de serviço) em horário fixo —
    isso sozinho já automatiza "rodar toda semana e me avisar se algo mudou".

@@ -51,12 +51,35 @@ def test_area_ha_arquivo_sem_crs_assume_wgs84(tmp_path):
     assert 100 < area_ha_arquivo(arquivo) < 120
 
 
-def test_conectar_sem_configuracao_da_erro_claro(monkeypatch):
+def _sem_ambiente(monkeypatch, caminhos_padrao):
     monkeypatch.delenv("EE_KEY_PATH", raising=False)
     monkeypatch.delenv("EE_PROJECT", raising=False)
     monkeypatch.setattr(gee_helpers, "_inicializado", False)
-    with pytest.raises(gee_helpers.ConfiguracaoAusente, match="EE_KEY_PATH"):
+    monkeypatch.setattr(gee_helpers, "CAMINHOS_PADRAO_CHAVE", caminhos_padrao)
+
+
+def test_conectar_sem_configuracao_da_erro_claro(monkeypatch, tmp_path):
+    _sem_ambiente(monkeypatch, [tmp_path / ".secrets" / "ee-key.json"])  # não existe
+    with pytest.raises(gee_helpers.ConfiguracaoAusente, match=r"\.secrets/ee-key\.json"):
         gee_helpers.conectar()
+
+
+def test_chave_no_caminho_padrao_e_projeto_lido_da_chave(monkeypatch, tmp_path):
+    # JSON falso, só com o campo que o código lê; não é uma chave real.
+    chave = tmp_path / ".secrets" / "ee-key.json"
+    chave.parent.mkdir()
+    chave.write_text(json.dumps({"project_id": "projeto-da-chave"}), encoding="utf-8")
+    _sem_ambiente(monkeypatch, [chave])
+    assert gee_helpers._ler_configuracao(None, None) == ("projeto-da-chave", str(chave))
+
+
+def test_ee_project_tem_prioridade_sobre_a_chave(monkeypatch, tmp_path):
+    chave = tmp_path / "ee-key.json"
+    chave.write_text(json.dumps({"project_id": "projeto-da-chave"}), encoding="utf-8")
+    _sem_ambiente(monkeypatch, [])
+    monkeypatch.setenv("EE_KEY_PATH", str(chave))
+    monkeypatch.setenv("EE_PROJECT", "projeto-do-ambiente")
+    assert gee_helpers._ler_configuracao(None, None)[0] == "projeto-do-ambiente"
 
 
 def test_conectar_com_chave_inexistente_da_erro_claro(monkeypatch, tmp_path):

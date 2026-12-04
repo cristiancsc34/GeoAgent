@@ -73,7 +73,7 @@ headless deste toolkit:
 
 ```python
 from geo_claude_toolkit.gee_helpers import conectar
-conectar()  # lê EE_KEY_PATH e EE_PROJECT do ambiente
+conectar()  # acha .secrets/ee-key.json (ou EE_KEY_PATH) e o projeto de dentro da chave
 ```
 
 Um número medido na área real vale mais que dez artigos. Foi assim que o
@@ -81,8 +81,9 @@ levantamento de InSAR (`knowledge/notes/insar-deformacao-terreno.md`) descobriu
 que a coerência da Mata Atlântica em Florianópolis é 0,05 contra um limiar
 crítico de 0,5 — nenhum artigo diria isso sobre aquela encosta específica.
 
-A chave da conta de serviço fica no caminho de `EE_KEY_PATH`, fora do
-repositório. Referencie o caminho, **nunca abra nem imprima o arquivo**.
+A chave da conta de serviço fica em `.secrets/ee-key.json` (ignorada pelo git)
+ou no caminho de `EE_KEY_PATH`. Referencie o caminho, **nunca abra nem imprima
+o arquivo**.
 
 ## Passo 5 — Escrever para quem vai usar
 

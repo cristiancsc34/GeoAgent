@@ -3,8 +3,8 @@ Exemplo mínimo: área de um município no Google Earth Engine.
 
 Antes de rodar:
     pip install -e .
-    export EE_KEY_PATH=/caminho/para/conta-de-servico.json   # Windows: $env:EE_KEY_PATH="C:\\...\\chave.json"
-    export EE_PROJECT=seu-projeto-no-google-cloud
+    salve a chave da conta de serviço em .secrets/ee-key.json
+    (ou defina EE_KEY_PATH; EE_PROJECT é opcional, vem de dentro da chave)
 
 Rodar:
     python examples/area_municipio.py
@@ -30,7 +30,7 @@ def main() -> None:
     municipio = sys.argv[1] if len(sys.argv) > 1 else "Florianopolis"
     estado = sys.argv[2] if len(sys.argv) > 2 else "Santa Catarina"
 
-    conectar()  # lê EE_KEY_PATH e EE_PROJECT
+    conectar()  # acha .secrets/ee-key.json (ou EE_KEY_PATH)
     aoi = aoi_municipio(municipio, estado=estado)
 
     # QUEBRA: nome sem acento e igual ao GAUL; se vier 0 ha, confira a grafia.
